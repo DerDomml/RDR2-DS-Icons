@@ -4,6 +4,17 @@ Button-prompt mod for **Red Dead Redemption 2** on PC. It makes the game show Du
 
 This repository only changes on-screen symbols. Adaptive triggers, haptics, light bar, and Xbox 360 emulation come from a companion tool.
 
+## Legal and safe use
+
+- This is an unofficial community project. It is not made, endorsed, or supported by Rockstar Games. Red Dead Redemption 2, Rockstar Games names and marks, and any game content remain the property of their respective owners.
+- You need your own valid, lawfully obtained license for Red Dead Redemption 2 to install and use a mod with the game. This project does not include the game, provide access to it, or replace its license.
+- Use this mod only in offline single-player. Never use it in Red Dead Online or any other online or multiplayer mode. Disable or remove it before going online; using mods online may put your account at risk.
+- Do not redistribute Rockstar game files, extracted game assets, or other third-party material unless you have permission to do so. Being a private or non-commercial uploader does not by itself grant permission.
+- The included license applies only to original project material that its author has the right to license. It does not grant rights to Rockstar's or other parties' intellectual property, and it cannot authorize redistribution of material they own.
+- Before publishing a mod package, check that every included file is yours or explicitly licensed for redistribution, get any required permissions, and follow the current rules of the hosting site. Nexus Mods' [File Submission Guidelines](https://help.nexusmods.com/article/28-file-submission-guidelines) specifically restrict submissions containing copyrighted game files or images without permission. Check [Rockstar's legal information](https://www.rockstargames.com/legal) and the destination site's current terms as well.
+
+This notice is informational, not legal advice or a guarantee that a mod or upload is lawful or accepted by a platform.
+
 ## Why this exists
 
 RDR2 on PC draws Xbox prompts whenever it sees an XInput / Xbox 360 controller. DualSense does not work as a native DualSense device in this game, so players usually use one of these:
@@ -17,112 +28,99 @@ Both paths make the controller work. Both also make RDR2 show Xbox glyphs. This 
 
 Use **one** controller tool at a time. Native DualSense Support asks you not to run DS4Windows, DSX, or Steam Input for PlayStation controllers alongside it.
 
+Connect the DualSense by **USB or Bluetooth, not both at once**. USB is the more reliable path. If the pad is paired over Bluetooth and you also plug in the cable, Windows can keep both links alive. Native DualSense Support may then create the virtual Xbox 360 controller without forwarding buttons or sticks. Disconnect one path, then start Story Mode again.
+
 This project does not copy code or assets from Native DualSense Support.
 
-## Features
+## What you need first
 
-- DualSense prompt pack as the default, including a Create glyph instead of Share
-- Optional DualShock 4 pack that keeps Share
-- Lenny's Mod Loader packages, so original game archives stay untouched
-- Local build scripts that take icon files from **your** RDR2 install
-- Story Mode only
+1. Windows 10 or 11, 64-bit
+2. Your own copy of Red Dead Redemption 2 on PC
+3. A DualSense, DualSense Edge, or DualShock 4
+4. One controller helper: **Native DualSense Support or DS4Windows**
+5. **Lenny's Mod Loader**, plus an ASI loader file named `dinput8.dll` next to `RDR2.exe`
+6. **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/). Tick **Add python.exe to PATH** during setup.
+7. **OpenRAGE** from [GitHub releases](https://github.com/Two-Play/openRAGE/releases), used once to read icon files from your own game
 
-## Requirements
+Native DualSense Support already asks for ScriptHookRDR2. That package includes `dinput8.dll`. This symbols mod does not run scripts. DS4Windows users still need `dinput8.dll` so Lenny's Mod Loader can start.
 
-Players need:
+This project does not bundle ScriptHookRDR2, Lenny's Mod Loader, ViGEm, Native DualSense Support, DS4Windows, Python, or OpenRAGE.
 
-- Windows 10 or 11, 64-bit
-- Red Dead Redemption 2 on PC, Story Mode
-- A DualSense, DualSense Edge, or DualShock 4
-- [ScriptHookRDR2](https://www.dev-c.com/rdr2/scripthookrdr2/) (`ScriptHookRDR2.dll` and the ASI loader `dinput8.dll`)
-- [Lenny's Mod Loader](https://www.rdr2mods.com/) (`vfs.asi`, `lml.ini`, and the `lml` folder)
-- Either Native DualSense Support **or** DS4Windows
-
-ScriptHookRDR2 is already required by Native DualSense Support. This mod does not bundle ScriptHookRDR2, Lenny's Mod Loader, ViGEm, Native DualSense Support, or DS4Windows.
-
-Do not load this mod in Red Dead Online. ScriptHookRDR2 closes the game if multiplayer starts.
+Do not load this mod in Red Dead Online.
 
 ## Install
 
-1. Install ScriptHookRDR2. Copy `ScriptHookRDR2.dll` and `dinput8.dll` next to `RDR2.exe`.
-2. Install Lenny's Mod Loader. `vfs.asi` must sit in the same folder as `RDR2.exe`.
-3. Install Native DualSense Support **or** set up DS4Windows for Xbox 360 emulation. Do not run both.
-4. Build or download this mod's LML package. See [Build from your game files](#build-from-your-game-files).
-5. Copy **one** of these folders into the game's `lml` directory:
-   - `lml/RDR2-DS5-Symbols` (default, DualSense / Create)
-   - `lml/RDR2-DS4-Symbols` (optional, DualShock 4 / Share)
-6. Start Story Mode. HUD prompts, the weapon wheel, and the pause-menu controller diagram should show PlayStation symbols.
+1. Install your controller helper and Lenny's Mod Loader. After that, the game folder should contain `RDR2.exe`, `dinput8.dll`, `vfs.asi`, and an `lml` folder.
+2. Install Python and OpenRAGE if they are not already on this PC.
+3. Set up OpenRAGE RDR2 keys once. Follow [OpenRAGE RDR2 setup](https://openrage.dev/rdr2/). Start Story Mode if the setup asks for it, then close the game. Delete any memory dump afterwards.
+4. Unzip this mod to a normal folder such as Documents or Downloads. Do not unzip it into the game folder.
+5. Double-click **Install-DS5.bat** for DualSense symbols, or **Install-DS4.bat** for DualShock 4 symbols.
+6. If Windows asks for permission, choose **Yes**. The game folder is often protected.
+7. Wait until the window says the symbols were installed. The first run builds the icon file from your own game.
+8. Connect the DualSense by USB or Bluetooth, not both. Then start Story Mode and press the controller. Keyboard symbols at the first menu are normal if you clicked with the mouse.
 
-If you use the Steam version, disable Steam Input for RDR2 while using Native DualSense Support or DS4Windows. Steam Input also presents a virtual Xbox pad and can fight the companion tool.
+The installer:
+
+- finds the game folder
+- checks for Lenny's Mod Loader and `dinput8.dll`
+- builds `gamepad_icons_pc.ytd` from your game if needed
+- copies that file to `lml\stream`
+- keeps a backup if another mod already had a `gamepad_icons_pc.ytd` there
+
+`Configure.bat` asks whether you want DualSense or DualShock 4, then installs that choice.
+
+## Switch DualSense and DualShock 4
+
+Double-click the other install file:
+
+- **Install-DS5.bat** for DualSense, including the Create glyph on Toggle View and Options on pause
+- **Install-DS4.bat** for DualShock 4, which keeps Share on Toggle View and uses Options on pause
+
+`symbols.ini` stores the last choice as `pack=ds5` or `pack=ds4`. Switching replaces the same stream file, so the two packs do not stay installed together. After a game update, run the install file again so the icons are rebuilt from the updated game.
 
 ## Uninstall
 
-Delete `lml/RDR2-DS5-Symbols` or `lml/RDR2-DS4-Symbols` from the game folder. Original archives are unchanged.
+1. Double-click **Uninstall.bat**.
+2. Choose **Yes** if Windows asks for permission.
+3. Start the game if you want to confirm the original Xbox symbols are back.
 
-## Build from your game files
+Uninstall removes this mod's stream file and leftover pack folders. If it backed up another mod's `gamepad_icons_pc.ytd`, that file is restored. Lenny's Mod Loader, ScriptHook files, other mods, and the original game archives stay in place.
 
-The GitHub repository does **not** contain Rockstar icon files. Build the LML payload on your own PC from your own install.
+## If something goes wrong
 
-You need:
+- **Python was not found.** Reinstall Python and tick Add python.exe to PATH, then run the install file again.
+- **OpenRAGE was not found.** Download OpenRAGE, extract it, and either add it to PATH or keep `openrage.exe` in this mod's folder.
+- **OpenRAGE could not open the archives.** Finish the RDR2 key setup, then run Install again.
+- **The window closes with a permission error.** Right-click the install file and choose Run as administrator.
+- **Prompts are still Xbox.** Confirm Native DualSense Support or DS4Windows is running, then press a controller button in Story Mode.
+- **The virtual Xbox 360 controller appears, but the game does not respond.** This symbols mod does not read the pad. Native DualSense Support or DS4Windows does. Use one connection only, USB or Bluetooth, keep Steam Input disabled for Red Dead Redemption 2, and start Story Mode again.
+- **The pause-menu controller picture still looks like an Xbox pad.** This version only replaces the HUD / prompt icons in `gamepad_icons_pc.ytd`.
 
-- VS Code or any editor
-- Python 3.10 or newer
-- [OpenRAGE](https://github.com/Two-Play/openRAGE/releases) for extracting RDR2 archives
-- A legal RDR2 install
+## What the build does
 
-OpenRAGE needs RDR2 archive keys from your own game. Those keys exist only while the game is running. Follow the [OpenRAGE RDR2 setup](https://openrage.dev/rdr2/) once: start Story Mode, create a memory dump of `RDR2.exe`, then run `openrage rdr2-keys --dump <dump file> "<game folder>"`. Delete the dump afterwards. Then:
+RDR2's PC icon dictionary already contains Xbox textures (`button_N_img`) and PlayStation textures (`ps4_button_N_img`). When the game thinks an Xbox pad is connected, it draws the Xbox slots. The build copies each PlayStation texture onto the matching Xbox slot, so face buttons, shoulders, and triggers show PlayStation art from your own game files. The Scaleform movie stays unchanged.
+
+The pause and camera slots need a second step. Rockstar's PlayStation twins follow pad position: `ps4_button_38_img` is Share and `ps4_button_39_img` is the touchpad. On PC the HUD still uses Xbox actions: `button_38_img` is Menu (pause) and `button_39_img` is View (Toggle View). After the copy, the build puts an original Options glyph on the pause slot. The DualSense pack puts an original Create glyph on Toggle View. The DualShock 4 pack puts Share there.
+
+The GitHub repository and public zip do **not** contain Rockstar icon files. The generated `.ytd` stays on your machine.
+
+## Developer build
+
+Players can ignore this section and use the install files above.
 
 ```powershell
 python tools/build_symbols.py --game "C:\Program Files\Rockstar Games\Red Dead Redemption 2"
-```
-
-If OpenRAGE is not on `PATH`, pass it explicitly:
-
-```powershell
-python tools/build_symbols.py --game "C:\Program Files\Rockstar Games\Red Dead Redemption 2" --openrage "C:\Tools\openrage.exe"
-```
-
-If you already exported the icon files, skip extraction:
-
-```powershell
-python tools/build_symbols.py --from-export "D:\rdr2-export"
-```
-
-The export folder must contain:
-
-- `gamepad_icons_pc.gfx`
-- `gamepad_icons_pc.ytd`
-- `pm_settings_controls.ytd` if you want the pause-menu controller diagram updated as well
-
-The script writes generated files into:
-
-- `lml/RDR2-DS5-Symbols/data/`
-- `lml/RDR2-DS4-Symbols/data/`
-
-Those generated files stay on your machine. They are gitignored and must not be committed.
-
-### What the build does
-
-RDR2's PC icon movie already contains Xbox images (`button_N_img`) and PlayStation images (`ps4_button_N_img`). When the game thinks an Xbox pad is connected, it draws the Xbox slots. The build copies each PlayStation image record into the matching Xbox slot, so Xbox prompts show PlayStation art from your own game files.
-
-The DualSense pack then points the Share / View slot at an original Create glyph drawn by this project. The DualShock 4 pack keeps Share. If the Create prompt is blank in-game, add the generated `ds5_create.png` to `gamepad_icons_pc.ytd` as `ds5_create_img` with OpenRAGE or another texture tool, keeping the original texture size and format.
-
-The pause-menu controller diagram comes from `pm_settings_controls.ytd`. The build copies that file through from your game. If the diagram still looks like an Xbox pad, that texture still needs a DualSense redraw.
-
-## Development
-
-VS Code is enough for this repository. There is no C++ plugin in v1, so the ScriptHookRDR2 SDK and Visual Studio are not required.
-
-If a later version adds an ASI, for example to switch glyphs only while a DualSense is present, that would need the [ScriptHookRDR2 SDK](https://www.dev-c.com/rdr2/scripthookrdr2/) and MSVC Build Tools. VS Code could still be the editor.
-
-Useful commands:
-
-```powershell
-python tools/build_symbols.py --help
+python tools/install_mod.py install --pack ds5 --game "C:\Program Files\Rockstar Games\Red Dead Redemption 2"
+python tools/test_ytd_icons.py
+python tools/test_install_mod.py
 python tools/pack_release.py
 ```
 
-`pack_release.py` builds a Nexus / GitHub zip that contains the LML metadata, license, README, and build scripts. It does not bundle ScriptHookRDR2, Lenny's Mod Loader, or extracted game files. End users still run `build_symbols.py` against their own install, unless a later official release includes locally built payloads that you are allowed to distribute.
+If OpenRAGE is not on `PATH`, pass `--openrage`. If `gamepad_icons_pc.ytd` is already extracted, pass `--from-export`.
+
+OpenRAGE is only needed to extract that YTD from the game archives. Texture swapping is done in Python.
+
+There is no C++ plugin, so the ScriptHookRDR2 SDK and Visual Studio are not required.
 
 ## Hosting
 
@@ -137,8 +135,9 @@ Release packaging notes for the author are in [docs/RELEASE.md](docs/RELEASE.md)
 
 - Story Mode only
 - One controller tool at a time
-- Other mods that replace `gamepad_icons_pc.ytd`, `gamepad_icons_pc.gfx`, or `pm_settings_controls.ytd` will conflict
-- Game updates can change icon files; rebuild after a title update
+- One DualSense connection at a time: USB or Bluetooth, not both
+- Other mods that replace `lml\stream\gamepad_icons_pc.ytd` will conflict; the installer backs that file up when it can
+- Game updates can change icon files; run Install-DS5.bat or Install-DS4.bat again after a title update
 - Native DualSense Support and DS4Windows are independent projects; install and update them from their own pages
 
 ## License

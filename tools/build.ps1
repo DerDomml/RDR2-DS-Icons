@@ -1,4 +1,4 @@
-# Build DualSense / DualShock 4 LML packs from a local RDR2 install.
+# Build DualSense / DualShock 4 prompt packs from a local RDR2 install.
 param(
     [string]$Game = "",
     [string]$OpenRage = "",
@@ -8,7 +8,6 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = Split-Path -Parent $PSScriptRoot
 $python = $null
 foreach ($candidate in @("py", "python", "python3")) {
     $cmd = Get-Command $candidate -ErrorAction SilentlyContinue

@@ -1,14 +1,12 @@
 RDR2 DualSense Symbols (default pack)
 
-Copy this folder to:
-  <RDR2>\lml\RDR2-DS5-Symbols
+This folder only stores files built from your own game:
+  data\gamepad_icons_pc.ytd
 
-The data\ folder must contain files built from your own game:
-  gamepad_icons_pc.gfx
-  gamepad_icons_pc.ytd
-  pm_settings_controls.ytd   (optional, pause-menu controller diagram)
+Players should not copy this folder into the game.
+Double-click Install-DS5.bat in the main mod folder instead.
 
-Build them with:
-  python tools/build_symbols.py --game "<path to Red Dead Redemption 2>"
-
-Install only one prompt pack at a time. Do not also install RDR2-DS4-Symbols.
+Toggle View shows Create. The pause prompt shows Options.
+The installer copies the built YTD into <RDR2>\lml\stream.
+To switch to DualShock 4 symbols, run Install-DS4.bat.
+To remove the mod, run Uninstall.bat.

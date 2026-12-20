@@ -10,10 +10,14 @@ PlayStation, DualSense, DualShock, and related button marks are trademarks of
 Sony Interactive Entertainment.
 Xbox is a trademark of Microsoft.
 
-ScriptHookRDR2 is by Alexander Blade / AB Software Development.
 Lenny's Mod Loader is a separate third-party tool.
+An ASI loader such as the dinput8.dll from ScriptHookRDR2 is required for
+Lenny's Mod Loader. ScriptHookRDR2 is by Alexander Blade / AB Software Development.
 Native DualSense Support is a separate mod by its Nexus Mods author.
 DS4Windows is a separate project.
+OpenRAGE is a separate build-time tool used to extract files from the player's
+own game install.
 
 This repository does not include Rockstar game archives, extracted icon
-files, ScriptHookRDR2, Lenny's Mod Loader, ViGEm, or Native DualSense Support.
+files, ScriptHookRDR2, Lenny's Mod Loader, ViGEm, Native DualSense Support,
+DS4Windows, Python, or OpenRAGE.
