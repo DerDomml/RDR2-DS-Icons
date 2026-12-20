@@ -6,7 +6,7 @@ This folder only stores files built from your own game:
 Players should not copy this folder into the game.
 Double-click Install-DS5.bat in the main mod folder instead.
 
-Toggle View shows Create. The pause prompt shows Options.
+Toggle View shows the touchpad. The pause prompt shows Options.
 The installer copies the built YTD into <RDR2>\lml\stream.
 To switch to DualShock 4 symbols, run Install-DS4.bat.
 To remove the mod, run Uninstall.bat.

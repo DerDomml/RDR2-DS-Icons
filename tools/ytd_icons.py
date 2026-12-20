@@ -196,31 +196,38 @@ def swap_playstation_icons(ytd_path: Path) -> int:
 MENU_SLOT = "button_38_img"
 VIEW_SLOT = "button_39_img"
 SHARE_SLOT = "ps4_button_38_img"
+TOUCHPAD_SLOT = "ps4_button_39_img"
 
 
 def apply_system_button_icons(
     ytd_path: Path,
     options_payload: bytes,
-    create_payload: bytes | None = None,
+    use_touchpad: bool = False,
 ) -> None:
-    """Put pause and camera glyphs on the Xbox slots the PC HUD actually draws.
-
-    Rockstar numbered the PlayStation twins by pad position, not by action.
-    ps4_button_38 is Share and ps4_button_39 is the touchpad. On PC the game
-    still draws Xbox slots: button_38 is Menu (pause) and button_39 is View
-    (toggle camera). A 1:1 copy therefore shows the touchpad on Toggle View.
-    """
+    """Put Options on pause and the selected PlayStation glyph on Toggle View."""
     raw, textures = load_ytd(ytd_path)
     names = texture_map(textures)
-    for name in (MENU_SLOT, VIEW_SLOT, SHARE_SLOT):
+    source_slot = TOUCHPAD_SLOT if use_touchpad else SHARE_SLOT
+    for name in (MENU_SLOT, VIEW_SLOT, source_slot):
         texture = names.get(name)
         if texture is None or not texture.is_icon_bc3:
             raise YtdError(f"{ytd_path.name} is missing a usable {name} texture")
-    view_payload = texture_payload(raw, names[SHARE_SLOT]) if create_payload is None else create_payload
     data = bytearray(raw)
     replace_named_payload(data, names[MENU_SLOT], options_payload)
-    replace_named_payload(data, names[VIEW_SLOT], view_payload)
+    replace_named_payload(data, names[VIEW_SLOT], texture_payload(raw, names[source_slot]))
     ytd_path.write_bytes(data)
+
+
+def system_button_icons_match(ytd_path: Path, options_payload: bytes, use_touchpad: bool) -> bool:
+    raw, textures = load_ytd(ytd_path)
+    names = texture_map(textures)
+    source_slot = TOUCHPAD_SLOT if use_touchpad else SHARE_SLOT
+    if any(name not in names or not names[name].is_icon_bc3 for name in (MENU_SLOT, VIEW_SLOT, source_slot)):
+        return False
+    return (
+        texture_payload(raw, names[MENU_SLOT]) == options_payload
+        and texture_payload(raw, names[VIEW_SLOT]) == texture_payload(raw, names[source_slot])
+    )
 
 
 def replace_icon_payload(ytd_path: Path, name: str, payload: bytes) -> None:

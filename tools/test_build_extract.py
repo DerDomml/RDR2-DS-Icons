@@ -9,7 +9,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import build_symbols
-from ytd_icons import write_synthetic_ytd
+import install_mod
+from create_glyph import render_options_rgba
+from dds_bc3 import encode_bc3
+from ytd_icons import system_button_icons_match, write_synthetic_ytd
 
 
 def payload(fill: int) -> bytes:
@@ -55,6 +58,41 @@ def main() -> int:
             extracted = build_symbols.extract_with_openrage(Path("openrage.exe"), Path("game"), dest)
         assert extracted == dest / "gamepad_icons_pc.ytd"
         assert extracted.read_bytes() != stale_bytes
+
+        source = Path(tmp) / "source.ytd"
+        write_synthetic_ytd(
+            source,
+            [
+                ("button_30_img", payload(0x11), 64, 64, 77),
+                ("ps4_button_30_img", payload(0x22), 64, 64, 77),
+                ("button_38_img", payload(0x33), 64, 64, 77),
+                ("ps4_button_38_img", payload(0x44), 64, 64, 77),
+                ("button_39_img", payload(0x55), 64, 64, 77),
+                ("ps4_button_39_img", payload(0x66), 64, 64, 77),
+            ],
+        )
+        pack_dir = Path(tmp) / "pack"
+        pack_dir.mkdir()
+        old_pack = pack_dir / build_symbols.ICON_YTD
+        old_pack.write_bytes(source.read_bytes())
+        with patch.dict(build_symbols.PACK_DIRS, {"ds5": pack_dir}), \
+                patch.object(build_symbols, "ensure_source_ytd", return_value=source), \
+                patch.object(build_symbols, "WORK", Path(tmp)):
+            built = install_mod.ensure_built("ds5", Path(tmp), None, None)
+            assert built == old_pack
+            options = encode_bc3(64, 64, render_options_rgba(64))
+            assert system_button_icons_match(built, options, use_touchpad=True)
+        with patch.dict(build_symbols.PACK_DIRS, {"ds5": pack_dir}), \
+                patch.object(build_symbols, "ensure_source_ytd", side_effect=SystemExit("no source")):
+            assert install_mod.ensure_built("ds5", Path(tmp), None, None) == old_pack
+            old_pack.write_bytes(source.read_bytes())
+            try:
+                install_mod.ensure_built("ds5", Path(tmp), None, None)
+            except install_mod.InstallError as exc:
+                assert "no source" in str(exc)
+                assert "needs rebuilding" in str(exc)
+            else:
+                raise AssertionError("an outdated cached pack must not be installed")
         print("extract stale-file self-test passed")
     return 0
 

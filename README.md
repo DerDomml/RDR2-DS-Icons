@@ -23,8 +23,17 @@ RDR2 on PC draws Xbox prompts whenever it sees an XInput / Xbox 360 controller. 
 | --- | --- | --- |
 | [Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482?tab=description) | Emulates an Xbox 360 controller and adds game-driven DualSense feedback | Adaptive triggers, haptics, light bar, and related effects |
 | [DS4Windows](https://ds4-windows.com/) | Emulates an Xbox 360 controller so the pad works in-game | Basic input and rumble only |
+| [Steam Input](https://store.steampowered.com/controller/) | Can configure a DualSense to appear as a virtual Xbox 360 controller | Steam Input behavior; no adaptive trigger support from this mod setup |
 
-Both paths make the controller work. Both also make RDR2 show Xbox glyphs. This mod replaces those glyphs with PlayStation / DualSense symbols.
+All of these paths make the controller work and make RDR2 show Xbox glyphs. This mod replaces those glyphs with PlayStation / DualSense symbols.
+
+**Controller setup:**
+
+1. Install [DS4Windows](https://ds4-windows.com/) and enable its virtual Xbox 360 controller option, or
+2. Install [Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482) from Nexus Mods and follow its installation instructions, or
+3. Use [Steam Input](https://store.steampowered.com/controller/) with **Red Dead Redemption 2** in your Steam library. Enable controller support and choose or create a DualSense/Xbox 360-compatible controller configuration.
+
+Only the [Nexus Mods Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482) provides adaptive trigger support. DS4Windows and Steam Input do not add adaptive trigger support for this mod setup.
 
 Use **one** controller tool at a time. Native DualSense Support asks you not to run DS4Windows, DSX, or Steam Input for PlayStation controllers alongside it.
 
@@ -37,7 +46,7 @@ This project does not copy code or assets from Native DualSense Support.
 1. Windows 10 or 11, 64-bit
 2. Your own copy of Red Dead Redemption 2 on PC
 3. A DualSense, DualSense Edge, or DualShock 4
-4. One controller helper: **Native DualSense Support or DS4Windows**
+4. One controller helper: **[Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482), [DS4Windows](https://ds4-windows.com/), or [Steam Input](https://store.steampowered.com/controller/)**
 5. **Lenny's Mod Loader**, plus an ASI loader file named `dinput8.dll` next to `RDR2.exe`
 6. **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/). Tick **Add python.exe to PATH** during setup.
 7. **OpenRAGE** from [GitHub releases](https://github.com/Two-Play/openRAGE/releases), used once to read icon files from your own game
@@ -73,7 +82,7 @@ The installer:
 
 Double-click the other install file:
 
-- **Install-DS5.bat** for DualSense, including the Create glyph on Toggle View and Options on pause
+- **Install-DS5.bat** for DualSense, including the touchpad glyph on Toggle View and Options on pause
 - **Install-DS4.bat** for DualShock 4, which keeps Share on Toggle View and uses Options on pause
 
 `symbols.ini` stores the last choice as `pack=ds5` or `pack=ds4`. Switching replaces the same stream file, so the two packs do not stay installed together. After a game update, run the install file again so the icons are rebuilt from the updated game.
@@ -92,15 +101,15 @@ Uninstall removes this mod's stream file and leftover pack folders. If it backed
 - **OpenRAGE was not found.** Download OpenRAGE, extract it, and either add it to PATH or keep `openrage.exe` in this mod's folder.
 - **OpenRAGE could not open the archives.** Finish the RDR2 key setup, then run Install again.
 - **The window closes with a permission error.** Right-click the install file and choose Run as administrator.
-- **Prompts are still Xbox.** Confirm Native DualSense Support or DS4Windows is running, then press a controller button in Story Mode.
-- **The virtual Xbox 360 controller appears, but the game does not respond.** This symbols mod does not read the pad. Native DualSense Support or DS4Windows does. Use one connection only, USB or Bluetooth, keep Steam Input disabled for Red Dead Redemption 2, and start Story Mode again.
+- **Prompts are still Xbox.** Confirm [Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482), [DS4Windows](https://ds4-windows.com/), or [Steam Input](https://store.steampowered.com/controller/) is configured and running, then press a controller button in Story Mode.
+- **The virtual Xbox 360 controller appears, but the game does not respond.** This symbols mod does not read the pad. Your selected controller helper does. Use one connection only, USB or Bluetooth. If you use Native DualSense Support or DS4Windows, keep Steam Input disabled for Red Dead Redemption 2; if you use Steam Input, enable it for the game and start Story Mode again.
 - **The pause-menu controller picture still looks like an Xbox pad.** This version only replaces the HUD / prompt icons in `gamepad_icons_pc.ytd`.
 
 ## What the build does
 
 RDR2's PC icon dictionary already contains Xbox textures (`button_N_img`) and PlayStation textures (`ps4_button_N_img`). When the game thinks an Xbox pad is connected, it draws the Xbox slots. The build copies each PlayStation texture onto the matching Xbox slot, so face buttons, shoulders, and triggers show PlayStation art from your own game files. The Scaleform movie stays unchanged.
 
-The pause and camera slots need a second step. Rockstar's PlayStation twins follow pad position: `ps4_button_38_img` is Share and `ps4_button_39_img` is the touchpad. On PC the HUD still uses Xbox actions: `button_38_img` is Menu (pause) and `button_39_img` is View (Toggle View). After the copy, the build puts an original Options glyph on the pause slot. The DualSense pack puts an original Create glyph on Toggle View. The DualShock 4 pack puts Share there.
+Rockstar's PlayStation twins follow pad position: `ps4_button_38_img` is Share and `ps4_button_39_img` is the touchpad. On PC the HUD still uses Xbox actions: `button_38_img` is Menu (pause) and `button_39_img` is View (Toggle View). After the copy, the build puts an original Options glyph on the pause slot. The DualSense pack keeps the touchpad glyph on Toggle View, which may also respond to Create depending on the controller helper's bindings. The DualShock 4 pack puts Share there.
 
 The GitHub repository and public zip do **not** contain Rockstar icon files. The generated `.ytd` stays on your machine.
 
@@ -138,7 +147,7 @@ Release packaging notes for the author are in [docs/RELEASE.md](docs/RELEASE.md)
 - One DualSense connection at a time: USB or Bluetooth, not both
 - Other mods that replace `lml\stream\gamepad_icons_pc.ytd` will conflict; the installer backs that file up when it can
 - Game updates can change icon files; run Install-DS5.bat or Install-DS4.bat again after a title update
-- Native DualSense Support and DS4Windows are independent projects; install and update them from their own pages
+- Native DualSense Support, DS4Windows, and Steam Input are independent solutions; install and update them from their own pages
 
 ## License
 

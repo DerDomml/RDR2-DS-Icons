@@ -83,33 +83,31 @@ def _draw_round_rect(
 
 
 def render_create_rgba(size: int = 128) -> bytes:
-    """Small button with a plus. Kept compact so it does not read as the touchpad."""
+    """Tall button with three radiating Create marks."""
     buf = bytearray(size * size * 4)
     color = (242, 242, 242, 255)
-    half_w = max(int(size * 0.16), 8)
-    half_h = max(int(size * 0.18), 9)
-    cx, cy = size // 2, size // 2
-    thickness = max(size // 18, 3)
-    radius = max(size // 14, 5)
+    scale = size / 128
+    thickness = max(size // 16, 3)
     _draw_round_rect(
         buf,
         size,
-        cx - half_w,
-        cy - half_h,
-        cx + half_w,
-        cy + half_h,
-        radius,
+        round(52 * scale),
+        round(36 * scale),
+        round(102 * scale),
+        round(112 * scale),
+        max(round(16 * scale), 1),
         thickness,
         color,
     )
-    arm = max(size // 10, 4)
-    half = max(thickness // 2, 2)
-    for y in range(cy - arm, cy + arm + 1):
-        for x in range(cx - half, cx + half + 1):
-            _set_pixel(buf, size, x, y, color)
-    for y in range(cy - half, cy + half + 1):
-        for x in range(cx - arm, cx + arm + 1):
-            _set_pixel(buf, size, x, y, color)
+    for ax, ay, bx, by in ((20, 52, 36, 52), (31, 29, 43, 41), (48, 18, 48, 33)):
+        x0, y0, x1, y1 = (v * scale for v in (ax, ay, bx, by))
+        dx, dy = x1 - x0, y1 - y0
+        length_squared = dx * dx + dy * dy
+        for y in range(size):
+            for x in range(size):
+                t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / length_squared))
+                if (x - (x0 + t * dx)) ** 2 + (y - (y0 + t * dy)) ** 2 <= (thickness / 2) ** 2:
+                    _set_pixel(buf, size, x, y, color)
     return bytes(buf)
 
 
@@ -118,8 +116,8 @@ def render_options_rgba(size: int = 128) -> bytes:
     buf = bytearray(size * size * 4)
     color = (242, 242, 242, 255)
     cx = cy = size // 2
-    radius = int(size * 0.34)
-    thickness = max(size // 18, 3)
+    radius = int(size * 0.42)
+    thickness = max(size // 16, 3)
     outer = radius * radius
     inner = max(radius - thickness, 1) ** 2
     for y in range(size):
@@ -127,9 +125,9 @@ def render_options_rgba(size: int = 128) -> bytes:
             dist = (x - cx) * (x - cx) + (y - cy) * (y - cy)
             if inner <= dist <= outer:
                 _set_pixel(buf, size, x, y, color)
-    bar_w = int(size * 0.28)
-    bar_h = max(size // 18, 3)
-    gap = int(size * 0.10)
+    bar_w = int(size * 0.36)
+    bar_h = max(size // 16, 3)
+    gap = int(size * 0.12)
     for index in (-1, 0, 1):
         y0 = cy + index * gap - bar_h // 2
         for y in range(y0, y0 + bar_h):

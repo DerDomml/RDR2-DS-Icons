@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <!-- Original DualSense Create glyph for this mod. Not Sony artwork. -->
-  <rect x="44" y="41" width="40" height="46" rx="9" fill="none" stroke="#f2f2f2" stroke-width="7"/>
-  <path d="M64 52 v24 M52 64 h24" fill="none" stroke="#f2f2f2" stroke-width="7" stroke-linecap="round"/>
+  <rect x="56" y="40" width="42" height="68" rx="12" fill="none" stroke="#f2f2f2" stroke-width="8"/>
+  <path d="M20 52 h16 M31 29 l12 12 M48 18 v15" fill="none" stroke="#f2f2f2" stroke-width="8" stroke-linecap="round"/>
 </svg>

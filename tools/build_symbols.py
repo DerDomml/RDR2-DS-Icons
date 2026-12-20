@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from create_glyph import render_create_rgba, render_options_rgba, write_create_png, write_png
+from create_glyph import render_options_rgba, write_png
 from dds_bc3 import encode_bc3
 from ytd_icons import YtdError, apply_system_button_icons, load_ytd, swap_playstation_icons
 
@@ -190,19 +190,17 @@ def extract_with_openrage(openrage: Path, game: Path, dest: Path) -> Path:
     raise SystemExit(f"Could not extract {ICON_YTD}: {last_error or 'OpenRAGE extract failed'}")
 
 
-def pack_variant(source_ytd: Path, dest_dir: Path, use_create: bool) -> dict:
+def pack_variant(source_ytd: Path, dest_dir: Path, use_touchpad: bool) -> dict:
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest_ytd = dest_dir / ICON_YTD
     shutil.copy2(source_ytd, dest_ytd)
     swapped = swap_playstation_icons(dest_ytd)
     options = encode_bc3(64, 64, render_options_rgba(64))
-    create = encode_bc3(64, 64, render_create_rgba(64)) if use_create else None
-    apply_system_button_icons(dest_ytd, options, create)
+    apply_system_button_icons(dest_ytd, options, use_touchpad)
     write_png(WORK / "options.png", 64, 64, render_options_rgba(64))
-    info = {"pairs": swapped, "create_applied": use_create}
-    if use_create:
-        write_create_png(WORK / "create.png", size=64)
-        print("DualSense pack: Create on Toggle View, Options on the pause prompt")
+    info = {"pairs": swapped}
+    if use_touchpad:
+        print("DualSense pack: touchpad on Toggle View, Options on the pause prompt")
     else:
         print("DualShock 4 pack: Share on Toggle View, Options on the pause prompt")
     for leftover in ("gamepad_icons_pc.gfx", "pm_settings_controls.ytd", "ds5_create.dds", "ds5_create.png"):
@@ -274,10 +272,10 @@ def main() -> int:
     try:
         source = ensure_source_ytd(args)
         if args.pack in ("both", "ds5"):
-            info = pack_variant(source, PACK_DIRS["ds5"], use_create=True)
+            info = pack_variant(source, PACK_DIRS["ds5"], use_touchpad=True)
             print(f"DualSense pack: {info['pairs']} Xbox textures now use PlayStation art")
         if args.pack in ("both", "ds4"):
-            info = pack_variant(source, PACK_DIRS["ds4"], use_create=False)
+            info = pack_variant(source, PACK_DIRS["ds4"], use_touchpad=False)
             print(f"DualShock 4 pack: {info['pairs']} Xbox textures now use PlayStation art")
     except YtdError as exc:
         raise SystemExit(str(exc)) from exc

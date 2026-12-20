@@ -51,7 +51,7 @@ def write_config(pack: str, game: str | None = None) -> None:
     if game is not None:
         current["game"] = game
     CONFIG_PATH.write_text(
-        "# pack is ds5 for DualSense / Create, or ds4 for DualShock 4 / Share.\n"
+        "# pack is ds5 for DualSense / touchpad, or ds4 for DualShock 4 / Share.\n"
         f"pack={current['pack']}\n"
         f"game={current.get('game', '')}\n",
         encoding="utf-8",
@@ -147,7 +147,9 @@ def ensure_built(
 ) -> Path:
     dest = built_pack_ytd(pack)
     from build_symbols import EXPORT, ICON_YTD, PACK_DIRS, ensure_source_ytd, pack_variant
-    from ytd_icons import YtdError
+    from create_glyph import render_options_rgba
+    from dds_bc3 import encode_bc3
+    from ytd_icons import YtdError, system_button_icons_match
 
     class Args:
         pass
@@ -163,7 +165,10 @@ def ensure_built(
             from build_symbols import validate_icon_ytd
 
             validate_icon_ytd(dest)
-        except SystemExit:
+            dest_ready = system_button_icons_match(
+                dest, encode_bc3(64, 64, render_options_rgba(64)), use_touchpad=(pack == "ds5")
+            )
+        except (SystemExit, YtdError):
             dest_ready = False
     try:
         source = ensure_source_ytd(args)
@@ -172,6 +177,10 @@ def ensure_built(
             print(f"note: {exc}")
             print(f"Using the already built {PACK_LABELS[pack]} file.")
             return dest
+        if dest.is_file() and not dest_ready:
+            raise InstallError(
+                f"The cached {PACK_LABELS[pack]} file needs rebuilding with the current prompts.\n{exc}"
+            ) from exc
         raise InstallError(str(exc)) from exc
 
     source_newer = dest_ready and source.is_file() and source.stat().st_mtime > dest.stat().st_mtime
@@ -180,7 +189,7 @@ def ensure_built(
     if dest_ready and not rebuild and not source_newer and not cache_newer:
         return dest
     try:
-        pack_variant(source, PACK_DIRS[pack], use_create=(pack == "ds5"))
+        pack_variant(source, PACK_DIRS[pack], use_touchpad=(pack == "ds5"))
     except (SystemExit, YtdError) as exc:
         raise InstallError(str(exc)) from exc
     if not dest.is_file():
