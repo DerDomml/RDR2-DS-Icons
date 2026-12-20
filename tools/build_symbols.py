@@ -115,6 +115,50 @@ def keys_ready() -> bool:
     return any(path.is_file() for path in candidates)
 
 
+def ensure_rdr2_keys(openrage: Path, game: Path) -> None:
+    if keys_ready():
+        return
+    if os.name != "nt":
+        raise SystemExit(
+            "OpenRAGE RDR2 keys are missing. Follow the setup at https://openrage.dev/rdr2/."
+        )
+
+    setup_script = ROOT / "tools" / "setup_openrage_keys.ps1"
+    if not setup_script.is_file():
+        raise SystemExit(f"OpenRAGE key setup script was not found: {setup_script}")
+
+    windows_dir = Path(os.environ.get("WINDIR", r"C:\Windows"))
+    shell_dir = "Sysnative" if os.environ.get("PROCESSOR_ARCHITEW6432") else "System32"
+    powershell = windows_dir / shell_dir / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    print("OpenRAGE needs RDR2 keys before it can read the game archives.")
+    result = subprocess.run(
+        [
+            str(powershell),
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(setup_script),
+            "-OpenRage",
+            str(openrage),
+            "-Game",
+            str(game),
+        ],
+        check=False,
+    )
+    if result.returncode == 2:
+        raise SystemExit("OpenRAGE RDR2 key setup was canceled.")
+    if result.returncode:
+        raise SystemExit(
+            "OpenRAGE RDR2 key setup failed. Review the message above, then run Install again."
+        )
+    if not keys_ready():
+        raise SystemExit(
+            "OpenRAGE finished key setup but its rdr2.keys file was not found. "
+            "See https://openrage.dev/rdr2/."
+        )
+
+
 def validate_icon_ytd(path: Path) -> None:
     try:
         _, textures = load_ytd(path)
@@ -257,11 +301,7 @@ def ensure_source_ytd(args: argparse.Namespace) -> Path:
         )
     print(f"openrage: {openrage}")
     if not keys_ready():
-        print(
-            "warning: OpenRAGE RDR2 keys were not found in AppData. "
-            "If extract fails, follow https://openrage.dev/rdr2/",
-            file=sys.stderr,
-        )
+        ensure_rdr2_keys(openrage, game)
     extracted = extract_with_openrage(openrage, game, EXPORT)
     print(f"extracted: {extracted.name}")
     return extracted

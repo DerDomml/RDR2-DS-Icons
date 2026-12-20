@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -29,7 +30,42 @@ def write_icon_ytd(path: Path, fill: int) -> None:
     )
 
 
+def test_openrage_keys_skip_when_cached() -> None:
+    with patch.object(build_symbols, "keys_ready", return_value=True), \
+            patch.object(build_symbols.subprocess, "run") as run:
+        build_symbols.ensure_rdr2_keys(Path("openrage.exe"), Path("game"))
+    assert not run.called
+
+
+def test_openrage_keys_setup_is_explicit_and_verified() -> None:
+    if os.name != "nt":
+        return
+
+    completed = subprocess.CompletedProcess([], 0)
+    with patch.object(build_symbols, "keys_ready", side_effect=[False, True]), \
+            patch.object(build_symbols.subprocess, "run", return_value=completed) as run:
+        build_symbols.ensure_rdr2_keys(Path("openrage.exe"), Path("game"))
+
+    args = run.call_args.args[0]
+    assert Path(args[0]).name.lower() == "powershell.exe"
+    assert args[1:5] == ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+    assert Path(args[5]).name == "setup_openrage_keys.ps1"
+    assert args[6:] == ["-OpenRage", "openrage.exe", "-Game", "game"]
+
+    canceled = subprocess.CompletedProcess([], 2)
+    with patch.object(build_symbols, "keys_ready", return_value=False), \
+            patch.object(build_symbols.subprocess, "run", return_value=canceled):
+        try:
+            build_symbols.ensure_rdr2_keys(Path("openrage.exe"), Path("game"))
+        except SystemExit as exc:
+            assert "canceled" in str(exc)
+        else:
+            raise AssertionError("a canceled key setup must not continue")
+
+
 def main() -> int:
+    test_openrage_keys_skip_when_cached()
+    test_openrage_keys_setup_is_explicit_and_verified()
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "export"
         dest.mkdir()
