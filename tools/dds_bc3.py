@@ -170,22 +170,3 @@ def is_icon_dxt5(path: Path) -> bool:
         and data[84:88] == b"DXT5"
         and len(data) == DDS_HEADER_SIZE + BC3_PAYLOAD_SIZE
     )
-
-
-def replace_ytd_texture(ytd_path: Path, original_dds: Path, new_dds: Path) -> None:
-    ytd = bytearray(ytd_path.read_bytes())
-    old = dds_payload(original_dds)
-    new = dds_payload(new_dds)
-    matches = []
-    start = 0
-    while True:
-        idx = ytd.find(old, start)
-        if idx < 0:
-            break
-        matches.append(idx)
-        start = idx + 1
-    if not matches:
-        raise ValueError(f"could not find {original_dds.name} payload in {ytd_path.name}")
-    for idx in matches:
-        ytd[idx : idx + len(old)] = new
-    ytd_path.write_bytes(ytd)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build DualSense and DualShock 4 LML prompt packs from a local RDR2 install."""
+"""Build DualSense and DualShock 4 prompt packs from a local RDR2 install."""
 
 from __future__ import annotations
 
@@ -10,37 +10,28 @@ import subprocess
 import sys
 from pathlib import Path
 
-from create_glyph import write_create_dds, write_create_png
-from dds_bc3 import decode_bc3, dds_payload, is_icon_dxt5, replace_ytd_texture
-from gfx_icons import GfxError, load_gfx
+from create_glyph import render_create_rgba, write_create_png
+from dds_bc3 import encode_bc3
+from ytd_icons import YtdError, load_ytd, replace_icon_payload, swap_playstation_icons
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
 EXPORT = WORK / "export"
-ICON_FILES = (
-    "gamepad_icons_pc.gfx",
-    "gamepad_icons_pc.ytd",
-    "pm_settings_controls.ytd",
+ICON_YTD = "gamepad_icons_pc.ytd"
+GAME_PATHS = (
+    "update_4.rpf/x64/data/cdimages/scaleform_platform_pc.rpf/gamepad_icons_pc.ytd",
+    "update_4.rpf/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.ytd",
 )
-GAME_PATHS = {
-    "gamepad_icons_pc.gfx": (
-        "update_4.rpf/x64/data/cdimages/scaleform_platform_pc.rpf/gamepad_icons_pc.gfx",
-        "update_4.rpf/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.gfx",
-    ),
-    "gamepad_icons_pc.ytd": (
-        "update_4.rpf/x64/data/cdimages/scaleform_platform_pc.rpf/gamepad_icons_pc.ytd",
-        "update_4.rpf/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.ytd",
-    ),
-    "pm_settings_controls.ytd": (
-        "update_4.rpf/x64/textures/ui/ui_platform.rpf/pm_settings_controls.ytd",
-        "update_4.rpf/x64/textures/ui/ui_platform/pm_settings_controls.ytd",
-    ),
+PACK_DIRS = {
+    "ds5": ROOT / "lml" / "RDR2-DS5-Symbols" / "data",
+    "ds4": ROOT / "lml" / "RDR2-DS4-Symbols" / "data",
 }
 DEFAULT_GAME_CANDIDATES = (
     Path(r"C:\Program Files\Rockstar Games\Red Dead Redemption 2"),
     Path(r"C:\Program Files (x86)\Steam\steamapps\common\Red Dead Redemption 2"),
     Path(r"D:\SteamLibrary\steamapps\common\Red Dead Redemption 2"),
     Path(r"E:\SteamLibrary\steamapps\common\Red Dead Redemption 2"),
+    Path(r"F:\SteamLibrary\steamapps\common\Red Dead Redemption 2"),
 )
 
 
@@ -56,6 +47,37 @@ def find_game(explicit: str | None) -> Path | None:
     for candidate in DEFAULT_GAME_CANDIDATES:
         if (candidate / "RDR2.exe").is_file():
             return candidate
+    registry = _game_from_registry()
+    if registry is not None:
+        return registry
+    return None
+
+
+def _game_from_registry() -> Path | None:
+    if os.name != "nt":
+        return None
+    try:
+        import winreg
+    except ImportError:
+        return None
+    keys = (
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Rockstar Games\Red Dead Redemption 2"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Rockstar Games\Red Dead Redemption 2"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Rockstar Games\Red Dead Redemption 2 Launcher"),
+    )
+    for hive, subkey in keys:
+        try:
+            with winreg.OpenKey(hive, subkey) as handle:
+                for value_name in ("InstallFolder", "Install Folder", "InstallPath"):
+                    try:
+                        value, _ = winreg.QueryValueEx(handle, value_name)
+                    except OSError:
+                        continue
+                    path = Path(str(value))
+                    if (path / "RDR2.exe").is_file():
+                        return path
+        except OSError:
+            continue
     return None
 
 
@@ -69,22 +91,52 @@ def find_openrage(explicit: str | None) -> Path | None:
         found = shutil.which(name)
         if found:
             return Path(found)
+    search_roots = [
+        ROOT / "tools" / "openrage",
+        ROOT / "work" / "openrage",
+        Path.home() / "Downloads",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs",
+    ]
+    for root in search_roots:
+        if not root.exists():
+            continue
+        matches = list(root.rglob("openrage.exe"))
+        if matches:
+            return matches[0]
     return None
 
 
-def copy_export(source: Path, dest: Path) -> list[str]:
+def keys_ready() -> bool:
+    candidates = [
+        Path(os.environ.get("APPDATA", "")) / "openrage" / "rdr2.keys",
+        Path.home() / "AppData" / "Roaming" / "openrage" / "rdr2.keys",
+        ROOT / "rdr2.keys",
+    ]
+    return any(path.is_file() for path in candidates)
+
+
+def validate_icon_ytd(path: Path) -> None:
+    try:
+        _, textures = load_ytd(path)
+    except (OSError, YtdError) as exc:
+        raise SystemExit(f"{path} is not a usable extracted icon dictionary: {exc}") from exc
+    names = {texture.name for texture in textures}
+    if "button_30_img" not in names or "ps4_button_30_img" not in names:
+        raise SystemExit(f"{path} does not contain the expected Xbox and PlayStation icon slots")
+
+
+def copy_export(source: Path, dest: Path) -> Path:
     dest.mkdir(parents=True, exist_ok=True)
-    copied = []
-    for name in ICON_FILES:
-        matches = list(source.rglob(name))
-        if not matches:
-            continue
-        src = matches[0]
-        dst = dest / name
-        if src.resolve() != dst.resolve():
-            shutil.copy2(src, dst)
-        copied.append(name)
-    return copied
+    matches = [path for path in source.rglob(ICON_YTD) if path.is_file()]
+    if not matches:
+        raise SystemExit(f"{source} does not contain {ICON_YTD}")
+    src = matches[0]
+    validate_icon_ytd(src)
+    dst = dest / ICON_YTD
+    if src.resolve() != dst.resolve():
+        shutil.copy2(src, dst)
+    validate_icon_ytd(dst)
+    return dst
 
 
 def run_openrage(openrage: Path, args: list[str]) -> subprocess.CompletedProcess:
@@ -96,180 +148,137 @@ def run_openrage(openrage: Path, args: list[str]) -> subprocess.CompletedProcess
     )
 
 
-def extract_with_openrage(openrage: Path, game: Path, dest: Path) -> list[str]:
+def extract_with_openrage(openrage: Path, game: Path, dest: Path) -> Path:
     dest.mkdir(parents=True, exist_ok=True)
-    extracted = []
-    for name, vpaths in GAME_PATHS.items():
-        out = dest / name
-        last_error = ""
-        ok = False
-        for vpath in vpaths:
-            result = run_openrage(
-                openrage,
-                ["extract", "--game", str(game), "-o", str(dest), vpath],
+    out = dest / ICON_YTD
+    last_error = ""
+    for vpath in GAME_PATHS:
+        staging = dest / "_extract_tmp"
+        if staging.exists():
+            shutil.rmtree(staging)
+        staging.mkdir(parents=True, exist_ok=True)
+        result = run_openrage(
+            openrage,
+            ["extract", "--game", str(game), "-o", str(staging), vpath],
+        )
+        last_error = (result.stderr or result.stdout or "").strip()
+        lowered = last_error.lower()
+        if "no keys" in lowered or "encrypted" in lowered or "rdr2-keys" in lowered:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise SystemExit(
+                "OpenRAGE could not open the RDR2 archives because keys are not loaded.\n"
+                "Start Story Mode once, then follow the OpenRAGE RDR2 key setup:\n"
+                "  https://openrage.dev/rdr2/\n"
+                "After the keys are saved, run Install again. Delete any memory dump afterwards."
             )
-            matches = list(dest.rglob(name))
-            if result.returncode == 0 and matches:
-                if matches[0] != out:
-                    shutil.copy2(matches[0], out)
-                ok = True
-                break
-            last_error = (result.stderr or result.stdout or "").strip()
-            if "no keys" in last_error.lower() or "encrypted" in last_error.lower():
-                raise SystemExit(
-                    "OpenRAGE could not open the RDR2 archives because keys are not loaded.\n"
-                    "Start Story Mode, dump RDR2.exe, then run:\n"
-                    '  openrage rdr2-keys --dump <dump file> "<game folder>"\n'
-                    "Delete the dump afterwards. See https://openrage.dev/rdr2/"
-                )
-        if ok:
-            extracted.append(name)
-        else:
-            print(f"warning: could not extract {name}: {last_error}", file=sys.stderr)
-    return extracted
+        matches = [path for path in staging.rglob(ICON_YTD) if path.is_file()]
+        if result.returncode == 0 and matches:
+            extracted = matches[0]
+            try:
+                validate_icon_ytd(extracted)
+            except SystemExit as exc:
+                last_error = str(exc)
+                shutil.rmtree(staging, ignore_errors=True)
+                continue
+            shutil.copy2(extracted, out)
+            shutil.rmtree(staging, ignore_errors=True)
+            validate_icon_ytd(out)
+            return out
+        shutil.rmtree(staging, ignore_errors=True)
+        if result.returncode == 0 and not matches:
+            last_error = f"OpenRAGE reported success but did not write {ICON_YTD}"
+    raise SystemExit(f"Could not extract {ICON_YTD}: {last_error or 'OpenRAGE extract failed'}")
 
 
-def require_core_files(export_dir: Path) -> None:
-    missing = [name for name in ("gamepad_icons_pc.gfx", "gamepad_icons_pc.ytd") if not (export_dir / name).is_file()]
-    if missing:
-        raise SystemExit(
-            "Missing exported files: "
-            + ", ".join(missing)
-            + "\nExport them from your own RDR2 install with OpenRAGE, or pass --from-export."
-        )
-
-
-def export_icon_dds(ytd_path: Path, dest: Path) -> None:
-    dest.mkdir(parents=True, exist_ok=True)
-    if any(dest.glob("button_*_img.dds")) and any(dest.glob("ps4_button_*_img.dds")):
-        return
-    openrage = find_openrage(None)
-    local = WORK / "openrage" / "openrage-v0.9.0-windows-x86_64" / "openrage.exe"
-    if openrage is None and local.is_file():
-        openrage = local
-    if openrage is None:
-        raise SystemExit(
-            "OpenRAGE is required to export icon textures from gamepad_icons_pc.ytd. "
-            "Pass --openrage or export the DDS files into work/icons-dds."
-        )
-    game = find_game(None)
-    args = ["textures", str(ytd_path), "-o", str(dest)]
-    if game is not None:
-        args = ["--game", str(game), *args]
-    result = run_openrage(openrage, args)
-    if result.returncode != 0:
-        raise SystemExit((result.stderr or result.stdout or "OpenRAGE texture export failed").strip())
-
-
-def swap_xbox_textures_to_playstation(ytd_path: Path, dds_dir: Path) -> int:
-    swapped = 0
-    for xbox_dds in sorted(dds_dir.glob("button_*_img.dds")):
-        ps_dds = dds_dir / f"ps4_{xbox_dds.name}"
-        if not ps_dds.is_file():
-            continue
-        if not is_icon_dxt5(xbox_dds) or not is_icon_dxt5(ps_dds):
-            continue
-        replace_ytd_texture(ytd_path, xbox_dds, ps_dds)
-        swapped += 1
-    if not swapped:
-        raise SystemExit(f"No Xbox/PlayStation texture pairs found in {dds_dir}")
-    return swapped
-
-
-def pack_variant(export_dir: Path, dest_dir: Path, use_create: bool) -> dict:
-    data_dir = dest_dir / "data"
-    data_dir.mkdir(parents=True, exist_ok=True)
-    # Keep the original Scaleform movie. RDR2 looks up Xbox texture names, so
-    # PlayStation art is copied onto those YTD slots instead of rewriting GFX.
-    shutil.copy2(export_dir / "gamepad_icons_pc.gfx", data_dir / "gamepad_icons_pc.gfx")
-    shutil.copy2(export_dir / "gamepad_icons_pc.ytd", data_dir / "gamepad_icons_pc.ytd")
-    settings = export_dir / "pm_settings_controls.ytd"
-    if settings.is_file():
-        shutil.copy2(settings, data_dir / "pm_settings_controls.ytd")
-
-    dds_dir = WORK / "icons-dds"
-    export_icon_dds(export_dir / "gamepad_icons_pc.ytd", dds_dir)
-    swapped = swap_xbox_textures_to_playstation(data_dir / "gamepad_icons_pc.ytd", dds_dir)
+def pack_variant(source_ytd: Path, dest_dir: Path, use_create: bool) -> dict:
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest_ytd = dest_dir / ICON_YTD
+    shutil.copy2(source_ytd, dest_ytd)
+    swapped = swap_playstation_icons(dest_ytd)
     info = {"pairs": swapped, "create_applied": False}
-
     if use_create:
-        write_create_png(data_dir / "ds5_create.png", size=64)
+        payload = encode_bc3(64, 64, render_create_rgba(64))
+        replace_icon_payload(dest_ytd, "button_38_img", payload)
         write_create_png(WORK / "create.png", size=64)
-        view_dds = dds_dir / "button_38_img.dds"
-        if not view_dds.is_file():
-            print(
-                "warning: DualSense pack swapped PlayStation art, but button_38_img "
-                "was not exported, so the Create glyph was not written.",
-                file=sys.stderr,
-            )
-        else:
-            create_dds = data_dir / "ds5_create.dds"
-            write_create_dds(create_dds, size=64, template=view_dds.read_bytes())
-            # After the PlayStation swap, button_38_img currently holds Share art.
-            share_dds = dds_dir / "ps4_button_38_img.dds"
-            replace_ytd_texture(data_dir / "gamepad_icons_pc.ytd", share_dds, create_dds)
-            preview = decode_bc3(64, 64, dds_payload(create_dds))
-            from create_glyph import write_png
-
-            write_png(WORK / "create-bc3.png", 64, 64, preview)
-            info["create_applied"] = True
-            print("DualSense pack replaced the View/Share slot with the Create glyph")
+        info["create_applied"] = True
+        print("DualSense pack replaced the View/Share slot with the Create glyph")
+    for leftover in ("gamepad_icons_pc.gfx", "pm_settings_controls.ytd", "ds5_create.dds", "ds5_create.png"):
+        path = dest_dir / leftover
+        if path.is_file():
+            path.unlink()
     return info
+
+
+def built_ytd(pack: str) -> Path:
+    return PACK_DIRS[pack] / ICON_YTD
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", help="Path to the Red Dead Redemption 2 install folder")
     parser.add_argument("--openrage", help="Path to openrage.exe")
-    parser.add_argument("--from-export", help="Folder that already contains exported icon files")
+    parser.add_argument("--from-export", help="Folder that already contains gamepad_icons_pc.ytd")
     parser.add_argument(
         "--pack",
         choices=("both", "ds5", "ds4"),
         default="both",
-        help="Which LML pack to build (default: both)",
+        help="Which pack to build (default: both)",
     )
     return parser.parse_args()
 
 
+def ensure_source_ytd(args: argparse.Namespace) -> Path:
+    EXPORT.mkdir(parents=True, exist_ok=True)
+    cached = EXPORT / ICON_YTD
+    if args.from_export:
+        return copy_export(Path(args.from_export), EXPORT)
+    if cached.is_file() and not args.game:
+        validate_icon_ytd(cached)
+        return cached
+    game = find_game(args.game)
+    if game is None:
+        if cached.is_file():
+            validate_icon_ytd(cached)
+            return cached
+        raise SystemExit("Could not find RDR2. Pass --game or set RDR2_GAME_DIR.")
+    print(f"game: {game}")
+    openrage = find_openrage(args.openrage)
+    if openrage is None:
+        if cached.is_file():
+            print("OpenRAGE was not found; using the previously extracted YTD.")
+            validate_icon_ytd(cached)
+            return cached
+        raise SystemExit(
+            "OpenRAGE was not found. Install it from "
+            "https://github.com/Two-Play/openRAGE/releases, set up RDR2 keys, "
+            "then re-run with --openrage, or pass --from-export with a folder "
+            "that already contains gamepad_icons_pc.ytd."
+        )
+    print(f"openrage: {openrage}")
+    if not keys_ready():
+        print(
+            "warning: OpenRAGE RDR2 keys were not found in AppData. "
+            "If extract fails, follow https://openrage.dev/rdr2/",
+            file=sys.stderr,
+        )
+    extracted = extract_with_openrage(openrage, game, EXPORT)
+    print(f"extracted: {extracted.name}")
+    return extracted
+
+
 def main() -> int:
     args = parse_args()
-    EXPORT.mkdir(parents=True, exist_ok=True)
-
-    if args.from_export:
-        copied = copy_export(Path(args.from_export), EXPORT)
-        print("copied from export:", ", ".join(copied) if copied else "(none)")
-    else:
-        game = find_game(args.game)
-        if game is None:
-            raise SystemExit("Could not find RDR2. Pass --game or set RDR2_GAME_DIR.")
-        print(f"game: {game}")
-        openrage = find_openrage(args.openrage)
-        if openrage is None:
-            raise SystemExit(
-                "OpenRAGE was not found. Install it from "
-                "https://github.com/Two-Play/openRAGE/releases, set up RDR2 keys, "
-                "then re-run with --openrage, or export the icon files yourself "
-                "and pass --from-export."
-            )
-        print(f"openrage: {openrage}")
-        extracted = extract_with_openrage(openrage, game, EXPORT)
-        print("extracted:", ", ".join(extracted) if extracted else "(none)")
-
-    require_core_files(EXPORT)
-    # Fail early if the GFX is the wrong movie.
-    load_gfx(EXPORT / "gamepad_icons_pc.gfx")
-
     try:
+        source = ensure_source_ytd(args)
         if args.pack in ("both", "ds5"):
-            info = pack_variant(EXPORT, ROOT / "lml" / "RDR2-DS5-Symbols", use_create=True)
+            info = pack_variant(source, PACK_DIRS["ds5"], use_create=True)
             print(f"DualSense pack: {info['pairs']} Xbox textures now use PlayStation art")
         if args.pack in ("both", "ds4"):
-            info = pack_variant(EXPORT, ROOT / "lml" / "RDR2-DS4-Symbols", use_create=False)
+            info = pack_variant(source, PACK_DIRS["ds4"], use_create=False)
             print(f"DualShock 4 pack: {info['pairs']} Xbox textures now use PlayStation art")
-    except GfxError as exc:
+    except YtdError as exc:
         raise SystemExit(str(exc)) from exc
-
-    print("Built LML data folders under lml/. Copy one pack into the game's lml directory.")
+    print("Built prompt packs under lml/. Run Install-DS5.bat or Install-DS4.bat next.")
     return 0
 
 

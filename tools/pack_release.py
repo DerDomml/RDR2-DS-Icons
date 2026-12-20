@@ -16,6 +16,11 @@ INCLUDE_FILES = (
     "NOTICE",
     "VERSION",
     "README.md",
+    "Install-DS5.bat",
+    "Install-DS4.bat",
+    "Configure.bat",
+    "Uninstall.bat",
+    "symbols.ini",
 )
 INCLUDE_DIRS = (
     "tools",
@@ -24,7 +29,7 @@ INCLUDE_DIRS = (
     "lml",
 )
 SKIP_SUFFIXES = {".ytd", ".gfx", ".rpf", ".dds", ".pyc"}
-SKIP_NAMES = {".gitkeep", "__pycache__"}
+SKIP_NAMES = {".gitkeep", "__pycache__", "install.xml"}
 
 
 def should_skip(path: Path) -> bool:
