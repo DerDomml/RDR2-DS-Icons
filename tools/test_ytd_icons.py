@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 from ytd_icons import (
+    apply_system_button_icons,
     load_ytd,
     replace_icon_payload,
     swap_playstation_icons,
@@ -34,6 +35,8 @@ def main() -> int:
                 ("ps4_button_30_img", payload(0x22), 64, 64, 77),
                 ("button_38_img", payload(0x33), 64, 64, 77),
                 ("ps4_button_38_img", payload(0x44), 64, 64, 77),
+                ("button_39_img", payload(0x77), 64, 64, 77),
+                ("ps4_button_39_img", payload(0x88), 64, 64, 77),
                 ("button_40_img", payload(0x11), 64, 64, 77),
                 ("ps4_button_40_img", payload(0x66), 64, 64, 77),
                 ("button_48_img", placeholder(), 4, 4, 71),
@@ -47,12 +50,26 @@ def main() -> int:
         assert texture_payload(raw, names["button_30_img"]) == payload(0x11)
 
         swapped = swap_playstation_icons(path)
-        assert swapped == 3, swapped
+        assert swapped == 4, swapped
         raw, textures = load_ytd(path)
         names = texture_map(textures)
         assert texture_payload(raw, names["button_30_img"]) == payload(0x22)
         assert texture_payload(raw, names["ps4_button_30_img"]) == payload(0x22)
         assert texture_payload(raw, names["button_38_img"]) == payload(0x44)
+        assert texture_payload(raw, names["button_39_img"]) == payload(0x88)
+
+        apply_system_button_icons(path, payload(0x99), payload(0xAA))
+        raw, textures = load_ytd(path)
+        names = texture_map(textures)
+        assert texture_payload(raw, names["button_38_img"]) == payload(0x99)
+        assert texture_payload(raw, names["button_39_img"]) == payload(0xAA)
+        assert texture_payload(raw, names["ps4_button_39_img"]) == payload(0x88)
+
+        apply_system_button_icons(path, payload(0x99))
+        raw, textures = load_ytd(path)
+        names = texture_map(textures)
+        assert texture_payload(raw, names["button_38_img"]) == payload(0x99)
+        assert texture_payload(raw, names["button_39_img"]) == payload(0x44)
         # button_40_img started with the same payload as button_30_img. A named
         # replace must not copy PlayStation art onto that unrelated slot.
         assert texture_payload(raw, names["button_40_img"]) == payload(0x66)

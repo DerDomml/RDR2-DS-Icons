@@ -1,7 +1,7 @@
-"""Draw an original DualSense Create glyph as a PNG.
+"""Draw original DualSense Create and Options glyphs.
 
-The image is original artwork for this mod. It is not Sony marketing art and
-it is not extracted from Red Dead Redemption 2.
+These images are original artwork for this mod. They are not Sony marketing
+art and they are not extracted from Red Dead Redemption 2.
 """
 
 from __future__ import annotations
@@ -83,25 +83,26 @@ def _draw_round_rect(
 
 
 def render_create_rgba(size: int = 128) -> bytes:
+    """Small button with a plus. Kept compact so it does not read as the touchpad."""
     buf = bytearray(size * size * 4)
     color = (242, 242, 242, 255)
-    margin_x = int(size * 0.22)
-    margin_y = int(size * 0.31)
-    thickness = max(size // 16, 4)
-    radius = max(size // 16, 6)
+    half_w = max(int(size * 0.16), 8)
+    half_h = max(int(size * 0.18), 9)
+    cx, cy = size // 2, size // 2
+    thickness = max(size // 18, 3)
+    radius = max(size // 14, 5)
     _draw_round_rect(
         buf,
         size,
-        margin_x,
-        margin_y,
-        size - margin_x,
-        size - margin_y,
+        cx - half_w,
+        cy - half_h,
+        cx + half_w,
+        cy + half_h,
         radius,
         thickness,
         color,
     )
-    cx, cy = size // 2, size // 2
-    arm = size // 8
+    arm = max(size // 10, 4)
     half = max(thickness // 2, 2)
     for y in range(cy - arm, cy + arm + 1):
         for x in range(cx - half, cx + half + 1):
@@ -109,6 +110,31 @@ def render_create_rgba(size: int = 128) -> bytes:
     for y in range(cy - half, cy + half + 1):
         for x in range(cx - arm, cx + arm + 1):
             _set_pixel(buf, size, x, y, color)
+    return bytes(buf)
+
+
+def render_options_rgba(size: int = 128) -> bytes:
+    """Three bars inside a circle, for the Options / pause prompt."""
+    buf = bytearray(size * size * 4)
+    color = (242, 242, 242, 255)
+    cx = cy = size // 2
+    radius = int(size * 0.34)
+    thickness = max(size // 18, 3)
+    outer = radius * radius
+    inner = max(radius - thickness, 1) ** 2
+    for y in range(size):
+        for x in range(size):
+            dist = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+            if inner <= dist <= outer:
+                _set_pixel(buf, size, x, y, color)
+    bar_w = int(size * 0.28)
+    bar_h = max(size // 18, 3)
+    gap = int(size * 0.10)
+    for index in (-1, 0, 1):
+        y0 = cy + index * gap - bar_h // 2
+        for y in range(y0, y0 + bar_h):
+            for x in range(cx - bar_w // 2, cx + bar_w // 2):
+                _set_pixel(buf, size, x, y, color)
     return bytes(buf)
 
 

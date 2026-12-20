@@ -193,6 +193,36 @@ def swap_playstation_icons(ytd_path: Path) -> int:
     return swapped
 
 
+MENU_SLOT = "button_38_img"
+VIEW_SLOT = "button_39_img"
+SHARE_SLOT = "ps4_button_38_img"
+
+
+def apply_system_button_icons(
+    ytd_path: Path,
+    options_payload: bytes,
+    create_payload: bytes | None = None,
+) -> None:
+    """Put pause and camera glyphs on the Xbox slots the PC HUD actually draws.
+
+    Rockstar numbered the PlayStation twins by pad position, not by action.
+    ps4_button_38 is Share and ps4_button_39 is the touchpad. On PC the game
+    still draws Xbox slots: button_38 is Menu (pause) and button_39 is View
+    (toggle camera). A 1:1 copy therefore shows the touchpad on Toggle View.
+    """
+    raw, textures = load_ytd(ytd_path)
+    names = texture_map(textures)
+    for name in (MENU_SLOT, VIEW_SLOT, SHARE_SLOT):
+        texture = names.get(name)
+        if texture is None or not texture.is_icon_bc3:
+            raise YtdError(f"{ytd_path.name} is missing a usable {name} texture")
+    view_payload = texture_payload(raw, names[SHARE_SLOT]) if create_payload is None else create_payload
+    data = bytearray(raw)
+    replace_named_payload(data, names[MENU_SLOT], options_payload)
+    replace_named_payload(data, names[VIEW_SLOT], view_payload)
+    ytd_path.write_bytes(data)
+
+
 def replace_icon_payload(ytd_path: Path, name: str, payload: bytes) -> None:
     raw, textures = load_ytd(ytd_path)
     texture = texture_map(textures).get(name)

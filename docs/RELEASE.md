@@ -13,7 +13,7 @@ Allowed:
 - Install-DS5.bat, Install-DS4.bat, Configure.bat, Uninstall.bat
 - symbols.ini
 - Build and install scripts
-- Original Create glyph art from this project
+- Original Create and Options glyph art from this project
 - Instructions that tell the player to build replacements from their own game
 
 Do **not** bundle:
@@ -71,7 +71,8 @@ without GitHub.
 4. Attach the zip from `dist/`.
 5. In the release notes, repeat that players must own RDR2, install
    Lenny's Mod Loader and an ASI loader themselves, use Native DualSense
-   Support or DS4Windows, and build icon files from their own game.
+   Support or DS4Windows, connect the DualSense by USB or Bluetooth but
+   not both, and build icon files from their own game.
 6. Do not mark the project as GPL or another open-source license.
 
 ## Nexus Mods
@@ -79,6 +80,10 @@ without GitHub.
 1. Create a new Red Dead Redemption 2 mod page.
 2. Use the same description as the README summary: symbols only; companion
    functionality comes from Native DualSense Support or DS4Windows.
+   Tell players to connect the DualSense by USB or Bluetooth, not both at
+   once. USB is the more reliable path. If the virtual Xbox 360 controller
+   appears and the game does not respond, disconnect one path and restart
+   Story Mode.
 3. Set requirements:
    - Lenny's Mod Loader (off-site)
    - An ASI loader / `dinput8.dll` (off-site; included with Script Hook RDR2)

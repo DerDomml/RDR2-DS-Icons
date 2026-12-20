@@ -28,6 +28,8 @@ Both paths make the controller work. Both also make RDR2 show Xbox glyphs. This 
 
 Use **one** controller tool at a time. Native DualSense Support asks you not to run DS4Windows, DSX, or Steam Input for PlayStation controllers alongside it.
 
+Connect the DualSense by **USB or Bluetooth, not both at once**. USB is the more reliable path. If the pad is paired over Bluetooth and you also plug in the cable, Windows can keep both links alive. Native DualSense Support may then create the virtual Xbox 360 controller without forwarding buttons or sticks. Disconnect one path, then start Story Mode again.
+
 This project does not copy code or assets from Native DualSense Support.
 
 ## What you need first
@@ -55,7 +57,7 @@ Do not load this mod in Red Dead Online.
 5. Double-click **Install-DS5.bat** for DualSense symbols, or **Install-DS4.bat** for DualShock 4 symbols.
 6. If Windows asks for permission, choose **Yes**. The game folder is often protected.
 7. Wait until the window says the symbols were installed. The first run builds the icon file from your own game.
-8. Start Story Mode and press the controller. Keyboard symbols at the first menu are normal if you clicked with the mouse.
+8. Connect the DualSense by USB or Bluetooth, not both. Then start Story Mode and press the controller. Keyboard symbols at the first menu are normal if you clicked with the mouse.
 
 The installer:
 
@@ -71,8 +73,8 @@ The installer:
 
 Double-click the other install file:
 
-- **Install-DS5.bat** for DualSense, including the Create glyph
-- **Install-DS4.bat** for DualShock 4, which keeps Share
+- **Install-DS5.bat** for DualSense, including the Create glyph on Toggle View and Options on pause
+- **Install-DS4.bat** for DualShock 4, which keeps Share on Toggle View and uses Options on pause
 
 `symbols.ini` stores the last choice as `pack=ds5` or `pack=ds4`. Switching replaces the same stream file, so the two packs do not stay installed together. After a game update, run the install file again so the icons are rebuilt from the updated game.
 
@@ -91,13 +93,14 @@ Uninstall removes this mod's stream file and leftover pack folders. If it backed
 - **OpenRAGE could not open the archives.** Finish the RDR2 key setup, then run Install again.
 - **The window closes with a permission error.** Right-click the install file and choose Run as administrator.
 - **Prompts are still Xbox.** Confirm Native DualSense Support or DS4Windows is running, then press a controller button in Story Mode.
+- **The virtual Xbox 360 controller appears, but the game does not respond.** This symbols mod does not read the pad. Native DualSense Support or DS4Windows does. Use one connection only, USB or Bluetooth, keep Steam Input disabled for Red Dead Redemption 2, and start Story Mode again.
 - **The pause-menu controller picture still looks like an Xbox pad.** This version only replaces the HUD / prompt icons in `gamepad_icons_pc.ytd`.
 
 ## What the build does
 
-RDR2's PC icon dictionary already contains Xbox textures (`button_N_img`) and PlayStation textures (`ps4_button_N_img`). When the game thinks an Xbox pad is connected, it draws the Xbox slots. The build copies each PlayStation texture onto the matching Xbox slot, so Xbox prompts show PlayStation art from your own game files. The Scaleform movie stays unchanged.
+RDR2's PC icon dictionary already contains Xbox textures (`button_N_img`) and PlayStation textures (`ps4_button_N_img`). When the game thinks an Xbox pad is connected, it draws the Xbox slots. The build copies each PlayStation texture onto the matching Xbox slot, so face buttons, shoulders, and triggers show PlayStation art from your own game files. The Scaleform movie stays unchanged.
 
-The DualSense pack then replaces the View / Share texture (`button_38_img`) with an original Create glyph drawn by this project. The DualShock 4 pack keeps Share.
+The pause and camera slots need a second step. Rockstar's PlayStation twins follow pad position: `ps4_button_38_img` is Share and `ps4_button_39_img` is the touchpad. On PC the HUD still uses Xbox actions: `button_38_img` is Menu (pause) and `button_39_img` is View (Toggle View). After the copy, the build puts an original Options glyph on the pause slot. The DualSense pack puts an original Create glyph on Toggle View. The DualShock 4 pack puts Share there.
 
 The GitHub repository and public zip do **not** contain Rockstar icon files. The generated `.ytd` stays on your machine.
 
@@ -132,6 +135,7 @@ Release packaging notes for the author are in [docs/RELEASE.md](docs/RELEASE.md)
 
 - Story Mode only
 - One controller tool at a time
+- One DualSense connection at a time: USB or Bluetooth, not both
 - Other mods that replace `lml\stream\gamepad_icons_pc.ytd` will conflict; the installer backs that file up when it can
 - Game updates can change icon files; run Install-DS5.bat or Install-DS4.bat again after a title update
 - Native DualSense Support and DS4Windows are independent projects; install and update them from their own pages

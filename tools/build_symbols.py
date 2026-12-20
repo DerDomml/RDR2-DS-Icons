@@ -10,9 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from create_glyph import render_create_rgba, write_create_png
+from create_glyph import render_create_rgba, render_options_rgba, write_create_png, write_png
 from dds_bc3 import encode_bc3
-from ytd_icons import YtdError, load_ytd, replace_icon_payload, swap_playstation_icons
+from ytd_icons import YtdError, apply_system_button_icons, load_ytd, swap_playstation_icons
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
@@ -195,13 +195,16 @@ def pack_variant(source_ytd: Path, dest_dir: Path, use_create: bool) -> dict:
     dest_ytd = dest_dir / ICON_YTD
     shutil.copy2(source_ytd, dest_ytd)
     swapped = swap_playstation_icons(dest_ytd)
-    info = {"pairs": swapped, "create_applied": False}
+    options = encode_bc3(64, 64, render_options_rgba(64))
+    create = encode_bc3(64, 64, render_create_rgba(64)) if use_create else None
+    apply_system_button_icons(dest_ytd, options, create)
+    write_png(WORK / "options.png", 64, 64, render_options_rgba(64))
+    info = {"pairs": swapped, "create_applied": use_create}
     if use_create:
-        payload = encode_bc3(64, 64, render_create_rgba(64))
-        replace_icon_payload(dest_ytd, "button_38_img", payload)
         write_create_png(WORK / "create.png", size=64)
-        info["create_applied"] = True
-        print("DualSense pack replaced the View/Share slot with the Create glyph")
+        print("DualSense pack: Create on Toggle View, Options on the pause prompt")
+    else:
+        print("DualShock 4 pack: Share on Toggle View, Options on the pause prompt")
     for leftover in ("gamepad_icons_pc.gfx", "pm_settings_controls.ytd", "ds5_create.dds", "ds5_create.png"):
         path = dest_dir / leftover
         if path.is_file():
