@@ -1,4 +1,4 @@
-# RDR2 DualSense Symbols
+# RDR2 DualSense / DualShock Symbols
 
 Replace Red Dead Redemption 2's Xbox button prompts with DualSense symbols, or choose the optional DualShock 4 pack. This mod changes on-screen symbols only; a separate controller helper makes your controller work in the game.
 
