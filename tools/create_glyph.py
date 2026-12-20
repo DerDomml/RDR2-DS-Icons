@@ -117,6 +117,13 @@ def write_create_png(path: Path, size: int = 128) -> Path:
     return path
 
 
+def write_create_dds(path: Path, size: int = 64, template: bytes | None = None) -> Path:
+    from dds_bc3 import write_dxt5_dds
+
+    write_dxt5_dds(path, size, size, render_create_rgba(size), template=template)
+    return path
+
+
 if __name__ == "__main__":
     out = Path(__file__).resolve().parents[1] / "work" / "create.png"
     write_create_png(out)

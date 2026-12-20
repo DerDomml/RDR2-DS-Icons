@@ -62,7 +62,26 @@ Do not load this mod in Red Dead Online. ScriptHookRDR2 closes the game if multi
 5. Copy **one** of these folders into the game's `lml` directory:
    - `lml/RDR2-DS5-Symbols` (default, DualSense / Create)
    - `lml/RDR2-DS4-Symbols` (optional, DualShock 4 / Share)
-6. Start Story Mode. HUD prompts, the weapon wheel, and the pause-menu controller diagram should show PlayStation symbols.
+6. Enable that pack in Lenny's Mod Loader. If `lml/mods.xml` exists, the pack must be listed with `<Enabled>true</Enabled>`. LML Mod Manager writes that file. A manual entry looks like this:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<ModsManager>
+  <Mods>
+    <Mod folder="RDR2-DS5-Symbols">
+      <Name>RDR2 DualSense Symbols</Name>
+      <Enabled>true</Enabled>
+      <Overwrite>true</Overwrite>
+      <DisabledGroups />
+    </Mod>
+  </Mods>
+  <LoadOrder>
+    <Mod>RDR2-DS5-Symbols</Mod>
+  </LoadOrder>
+</ModsManager>
+```
+
+7. Start Story Mode. HUD prompts, the weapon wheel, and the pause-menu controller diagram should show PlayStation symbols.
 
 If you use the Steam version, disable Steam Input for RDR2 while using Native DualSense Support or DS4Windows. Steam Input also presents a virtual Xbox pad and can fight the companion tool.
 
@@ -114,9 +133,9 @@ Those generated files stay on your machine. They are gitignored and must not be 
 
 ### What the build does
 
-RDR2's PC icon movie already contains Xbox images (`button_N_img`) and PlayStation images (`ps4_button_N_img`). When the game thinks an Xbox pad is connected, it draws the Xbox slots. The build copies each PlayStation image record into the matching Xbox slot, so Xbox prompts show PlayStation art from your own game files.
+RDR2's PC icon dictionary already contains Xbox textures (`button_N_img`) and PlayStation textures (`ps4_button_N_img`). When the game thinks an Xbox pad is connected, it draws the Xbox slots. The build copies each PlayStation texture onto the matching Xbox slot, so Xbox prompts show PlayStation art from your own game files. The Scaleform movie stays unchanged.
 
-The DualSense pack then points the Share / View slot at an original Create glyph drawn by this project. The DualShock 4 pack keeps Share. If the Create prompt is blank in-game, add the generated `ds5_create.png` to `gamepad_icons_pc.ytd` as `ds5_create_img` with OpenRAGE or another texture tool, keeping the original texture size and format.
+The DualSense pack then replaces the View / Share texture (`button_38_img`) with an original Create glyph drawn by this project. The DualShock 4 pack keeps Share.
 
 The pause-menu controller diagram comes from `pm_settings_controls.ytd`. The build copies that file through from your game. If the diagram still looks like an Xbox pad, that texture still needs a DualSense redraw.
 

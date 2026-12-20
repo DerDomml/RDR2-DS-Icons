@@ -10,8 +10,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from create_glyph import write_create_png
-from gfx_icons import CREATE_IMAGE_NAME, GfxError, load_gfx, patch_file
+from create_glyph import write_create_dds, write_create_png
+from dds_bc3 import decode_bc3, dds_payload, is_icon_dxt5, replace_ytd_texture
+from gfx_icons import GfxError, load_gfx
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "work"
@@ -23,16 +24,16 @@ ICON_FILES = (
 )
 GAME_PATHS = {
     "gamepad_icons_pc.gfx": (
+        "update_4.rpf/x64/data/cdimages/scaleform_platform_pc.rpf/gamepad_icons_pc.gfx",
         "update_4.rpf/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.gfx",
-        "update:/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.gfx",
     ),
     "gamepad_icons_pc.ytd": (
+        "update_4.rpf/x64/data/cdimages/scaleform_platform_pc.rpf/gamepad_icons_pc.ytd",
         "update_4.rpf/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.ytd",
-        "update:/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.ytd",
     ),
     "pm_settings_controls.ytd": (
+        "update_4.rpf/x64/textures/ui/ui_platform.rpf/pm_settings_controls.ytd",
         "update_4.rpf/x64/textures/ui/ui_platform/pm_settings_controls.ytd",
-        "update:/x64/textures/ui/ui_platform/pm_settings_controls.ytd",
     ),
 }
 DEFAULT_GAME_CANDIDATES = (
@@ -78,7 +79,10 @@ def copy_export(source: Path, dest: Path) -> list[str]:
         matches = list(source.rglob(name))
         if not matches:
             continue
-        shutil.copy2(matches[0], dest / name)
+        src = matches[0]
+        dst = dest / name
+        if src.resolve() != dst.resolve():
+            shutil.copy2(src, dst)
         copied.append(name)
     return copied
 
@@ -135,35 +139,82 @@ def require_core_files(export_dir: Path) -> None:
         )
 
 
+def export_icon_dds(ytd_path: Path, dest: Path) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    if any(dest.glob("button_*_img.dds")) and any(dest.glob("ps4_button_*_img.dds")):
+        return
+    openrage = find_openrage(None)
+    local = WORK / "openrage" / "openrage-v0.9.0-windows-x86_64" / "openrage.exe"
+    if openrage is None and local.is_file():
+        openrage = local
+    if openrage is None:
+        raise SystemExit(
+            "OpenRAGE is required to export icon textures from gamepad_icons_pc.ytd. "
+            "Pass --openrage or export the DDS files into work/icons-dds."
+        )
+    game = find_game(None)
+    args = ["textures", str(ytd_path), "-o", str(dest)]
+    if game is not None:
+        args = ["--game", str(game), *args]
+    result = run_openrage(openrage, args)
+    if result.returncode != 0:
+        raise SystemExit((result.stderr or result.stdout or "OpenRAGE texture export failed").strip())
+
+
+def swap_xbox_textures_to_playstation(ytd_path: Path, dds_dir: Path) -> int:
+    swapped = 0
+    for xbox_dds in sorted(dds_dir.glob("button_*_img.dds")):
+        ps_dds = dds_dir / f"ps4_{xbox_dds.name}"
+        if not ps_dds.is_file():
+            continue
+        if not is_icon_dxt5(xbox_dds) or not is_icon_dxt5(ps_dds):
+            continue
+        replace_ytd_texture(ytd_path, xbox_dds, ps_dds)
+        swapped += 1
+    if not swapped:
+        raise SystemExit(f"No Xbox/PlayStation texture pairs found in {dds_dir}")
+    return swapped
+
+
 def pack_variant(export_dir: Path, dest_dir: Path, use_create: bool) -> dict:
     data_dir = dest_dir / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
-    gfx_info = patch_file(
-        export_dir / "gamepad_icons_pc.gfx",
-        data_dir / "gamepad_icons_pc.gfx",
-        use_create=use_create,
-    )
+    # Keep the original Scaleform movie. RDR2 looks up Xbox texture names, so
+    # PlayStation art is copied onto those YTD slots instead of rewriting GFX.
+    shutil.copy2(export_dir / "gamepad_icons_pc.gfx", data_dir / "gamepad_icons_pc.gfx")
     shutil.copy2(export_dir / "gamepad_icons_pc.ytd", data_dir / "gamepad_icons_pc.ytd")
     settings = export_dir / "pm_settings_controls.ytd"
     if settings.is_file():
         shutil.copy2(settings, data_dir / "pm_settings_controls.ytd")
+
+    dds_dir = WORK / "icons-dds"
+    export_icon_dds(export_dir / "gamepad_icons_pc.ytd", dds_dir)
+    swapped = swap_xbox_textures_to_playstation(data_dir / "gamepad_icons_pc.ytd", dds_dir)
+    info = {"pairs": swapped, "create_applied": False}
+
     if use_create:
-        write_create_png(data_dir / "ds5_create.png")
-        write_create_png(WORK / "create.png")
-        if not gfx_info["create_applied"]:
+        write_create_png(data_dir / "ds5_create.png", size=64)
+        write_create_png(WORK / "create.png", size=64)
+        view_dds = dds_dir / "button_38_img.dds"
+        if not view_dds.is_file():
             print(
-                "warning: DualSense pack patched PlayStation slots, but no Share "
-                "image name was found, so the Create glyph was not wired into the GFX.",
+                "warning: DualSense pack swapped PlayStation art, but button_38_img "
+                "was not exported, so the Create glyph was not written.",
                 file=sys.stderr,
             )
         else:
-            print(
-                "note: DualSense pack retargeted the Share slot to "
-                f"{CREATE_IMAGE_NAME}. Add a matching texture named "
-                f"{CREATE_IMAGE_NAME} to gamepad_icons_pc.ytd if the Create "
-                "prompt is blank in-game. The generated PNG is in the pack data folder."
-            )
-    return gfx_info
+            create_dds = data_dir / "ds5_create.dds"
+            write_create_dds(create_dds, size=64, template=view_dds.read_bytes())
+            # After the PlayStation swap, button_38_img currently holds Share art.
+            share_dds = dds_dir / "ps4_button_38_img.dds"
+            replace_ytd_texture(data_dir / "gamepad_icons_pc.ytd", share_dds, create_dds)
+            preview = decode_bc3(64, 64, dds_payload(create_dds))
+            from create_glyph import write_png
+
+            write_png(WORK / "create-bc3.png", 64, 64, preview)
+            info["create_applied"] = True
+            print("DualSense pack replaced the View/Share slot with the Create glyph")
+    return info
 
 
 def parse_args() -> argparse.Namespace:
@@ -211,10 +262,10 @@ def main() -> int:
     try:
         if args.pack in ("both", "ds5"):
             info = pack_variant(EXPORT, ROOT / "lml" / "RDR2-DS5-Symbols", use_create=True)
-            print(f"DualSense pack: {info['pairs']} Xbox slots now use PlayStation art")
+            print(f"DualSense pack: {info['pairs']} Xbox textures now use PlayStation art")
         if args.pack in ("both", "ds4"):
             info = pack_variant(EXPORT, ROOT / "lml" / "RDR2-DS4-Symbols", use_create=False)
-            print(f"DualShock 4 pack: {info['pairs']} Xbox slots now use PlayStation art")
+            print(f"DualShock 4 pack: {info['pairs']} Xbox textures now use PlayStation art")
     except GfxError as exc:
         raise SystemExit(str(exc)) from exc
 

@@ -20,6 +20,7 @@ EXT_IMAGE = 1009  # Scaleform DefineExternalImage2
 BUTTON_RE = re.compile(r"^button_\d+_img$")
 PS4_PREFIX = "ps4_"
 CREATE_IMAGE_NAME = "ds5_create_img"
+SHARE_IMAGE_NAME = "ps4_button_38_img"
 
 
 class GfxError(RuntimeError):
@@ -152,6 +153,9 @@ def patch_playstation_slots(data: bytes) -> tuple[bytes, list[tuple[str, str]]]:
 
 
 def find_share_image_name(data: bytes) -> str | None:
+    names = set(list_external_images(data))
+    if SHARE_IMAGE_NAME in names:
+        return SHARE_IMAGE_NAME
     _, tags = read_tags(data)
     for code, body, _ in tags:
         if code != EXT_IMAGE:
