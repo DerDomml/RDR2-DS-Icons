@@ -1,0 +1,27 @@
+# Local game extracts and generated replacements. Never commit Rockstar files.
+work/
+dist/
+*.ytd
+*.gfx
+*.ydr
+*.rpf
+*.dds
+secrets.bin
+rdr2.keys
+
+# Built LML payloads generated from a local game install
+lml/**/data/*
+!lml/**/data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
