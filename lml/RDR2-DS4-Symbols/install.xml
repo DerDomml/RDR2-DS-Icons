@@ -1,0 +1,21 @@
+<EasyInstall>
+  <Name>RDR2 DualShock 4 Symbols</Name>
+  <Author>DerDomml</Author>
+  <Version>0.1.0</Version>
+  <Resources>
+    <Resource>
+      <FileReplacement>
+        <GamePath>update:/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.gfx</GamePath>
+        <FilePath>data/gamepad_icons_pc.gfx</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/x64/data/cdimages/scaleform_platform_pc/gamepad_icons_pc.ytd</GamePath>
+        <FilePath>data/gamepad_icons_pc.ytd</FilePath>
+      </FileReplacement>
+      <FileReplacement>
+        <GamePath>update:/x64/textures/ui/ui_platform/pm_settings_controls.ytd</GamePath>
+        <FilePath>data/pm_settings_controls.ytd</FilePath>
+      </FileReplacement>
+    </Resource>
+  </Resources>
+</EasyInstall>

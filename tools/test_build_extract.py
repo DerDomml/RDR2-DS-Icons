@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Ensure a stale exported YTD cannot hide a failed OpenRAGE extract."""
+
+from __future__ import annotations
+
+import subprocess
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+import build_symbols
+import install_mod
+from create_glyph import render_options_rgba
+from dds_bc3 import encode_bc3
+from ytd_icons import system_button_icons_match, write_synthetic_ytd
+
+
+def payload(fill: int) -> bytes:
+    return bytes([fill]) * 4096
+
+
+def write_icon_ytd(path: Path, fill: int) -> None:
+    write_synthetic_ytd(
+        path,
+        [
+            ("button_30_img", payload(fill), 64, 64, 77),
+            ("ps4_button_30_img", payload(fill + 1), 64, 64, 77),
+        ],
+    )
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "export"
+        dest.mkdir()
+        stale = dest / "gamepad_icons_pc.ytd"
+        write_icon_ytd(stale, 0x11)
+        stale_bytes = stale.read_bytes()
+
+        def fail_extract(openrage, args):
+            return subprocess.CompletedProcess(args, 1, "", "extract failed")
+
+        with patch.object(build_symbols, "run_openrage", side_effect=fail_extract):
+            try:
+                build_symbols.extract_with_openrage(Path("openrage.exe"), Path("game"), dest)
+            except SystemExit as exc:
+                assert "extract failed" in str(exc)
+            else:
+                raise AssertionError("failed extract should not succeed")
+        assert stale.read_bytes() == stale_bytes
+
+        def ok_extract(openrage, args):
+            out_dir = Path(args[args.index("-o") + 1])
+            write_icon_ytd(out_dir / "nested" / "gamepad_icons_pc.ytd", 0x22)
+            return subprocess.CompletedProcess(args, 0, "ok", "")
+
+        with patch.object(build_symbols, "run_openrage", side_effect=ok_extract):
+            extracted = build_symbols.extract_with_openrage(Path("openrage.exe"), Path("game"), dest)
+        assert extracted == dest / "gamepad_icons_pc.ytd"
+        assert extracted.read_bytes() != stale_bytes
+
+        source = Path(tmp) / "source.ytd"
+        write_synthetic_ytd(
+            source,
+            [
+                ("button_30_img", payload(0x11), 64, 64, 77),
+                ("ps4_button_30_img", payload(0x22), 64, 64, 77),
+                ("button_38_img", payload(0x33), 64, 64, 77),
+                ("ps4_button_38_img", payload(0x44), 64, 64, 77),
+                ("button_39_img", payload(0x55), 64, 64, 77),
+                ("ps4_button_39_img", payload(0x66), 64, 64, 77),
+            ],
+        )
+        pack_dir = Path(tmp) / "pack"
+        pack_dir.mkdir()
+        old_pack = pack_dir / build_symbols.ICON_YTD
+        old_pack.write_bytes(source.read_bytes())
+        with patch.dict(build_symbols.PACK_DIRS, {"ds5": pack_dir}), \
+                patch.object(build_symbols, "ensure_source_ytd", return_value=source), \
+                patch.object(build_symbols, "WORK", Path(tmp)):
+            built = install_mod.ensure_built("ds5", Path(tmp), None, None)
+            assert built == old_pack
+            options = encode_bc3(64, 64, render_options_rgba(64))
+            assert system_button_icons_match(built, options, use_touchpad=True)
+        with patch.dict(build_symbols.PACK_DIRS, {"ds5": pack_dir}), \
+                patch.object(build_symbols, "ensure_source_ytd", side_effect=SystemExit("no source")):
+            assert install_mod.ensure_built("ds5", Path(tmp), None, None) == old_pack
+            old_pack.write_bytes(source.read_bytes())
+            try:
+                install_mod.ensure_built("ds5", Path(tmp), None, None)
+            except install_mod.InstallError as exc:
+                assert "no source" in str(exc)
+                assert "needs rebuilding" in str(exc)
+            else:
+                raise AssertionError("an outdated cached pack must not be installed")
+        print("extract stale-file self-test passed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
