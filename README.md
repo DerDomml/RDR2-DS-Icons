@@ -5,8 +5,10 @@ Replace Red Dead Redemption 2's Xbox button prompts with DualSense symbols, or c
 ## Before you start
 
 - Windows 10 or 11 (64-bit) and a legally owned PC copy of Red Dead Redemption 2.
-- **Choose one controller helper, not all three:**
-  - [Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482) — supports adaptive triggers and other DualSense features.
+- **Choose one controller helper; do not combine multiple input tools:**
+  - **Preferred for DualSense features:** [DualSense 5 - Adaptive Triggers](https://www.nexusmods.com/reddeadredemption2/mods/1204) — adaptive trigger effects respond to your equipped weapon and its condition. [GitHub source](https://github.com/Shtivi/RDR2-DualSense).
+  - **Alternative:** [Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482) — per-weapon trigger feedback, health and wanted-status light-bar/LED feedback, and configurable in-game settings.
+  - **Alternative (requires paid DSX):** [RDR2 - DSX](https://www.nexusmods.com/reddeadredemption2/mods/2187) by Shtivi — weapon-specific adaptive trigger modes and RGB indicators for health, stamina, and Dead Eye. It requires the paid [DSX](https://store.steampowered.com/app/1812620/DSX/) program running in the background.
   - [DS4Windows](https://ds4-windows.com/) — virtual Xbox controller and basic rumble.
   - [Steam Input](https://store.steampowered.com/controller/) — if you launch the game through Steam.
 - [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/) and an ASI loader (`dinput8.dll`). The [ScriptHookRDR2 download](https://www.dev-c.com/rdr2/scripthookrdr2/) includes `dinput8.dll`; Native DualSense Support may already install it as part of its setup.
@@ -35,7 +37,7 @@ The game folder should now contain `RDR2.exe`, `dinput8.dll`, `vfs.asi`, and `lm
 - **Python not found:** reinstall Python and enable **Add python.exe to PATH**.
 - **OpenRAGE cannot read the game archives:** complete its [RDR2 key setup](https://openrage.dev/rdr2/) and run the installer again.
 - **Xbox prompts remain:** make sure your single chosen controller helper is configured and running, then press a controller button in Story Mode.
-- **The controller works in Windows but not in-game:** use only one connection (USB or Bluetooth). If using Native DualSense Support or DS4Windows, disable Steam Input for RDR2; if using Steam Input, enable it for the game.
+- **The controller works in Windows but not in-game:** use only one connection (USB or Bluetooth). If using a DualSense helper or DS4Windows, disable Steam Input for RDR2; if using Steam Input, enable it for the game.
 - **Other icon mods:** mods that replace `lml\stream\gamepad_icons_pc.ytd` conflict with this one.
 
 ## Important
