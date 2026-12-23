@@ -10,7 +10,7 @@ Replace Red Dead Redemption 2's Xbox button prompts with DualSense symbols, or c
   - **Alternative:** [DualSense 5 - Adaptive Triggers](https://www.nexusmods.com/reddeadredemption2/mods/1204) — adaptive trigger effects respond to your equipped weapon and its condition. [GitHub source](https://github.com/Shtivi/RDR2-DualSense).
   - **Alternative (requires paid DSX):** [RDR2 - DSX](https://www.nexusmods.com/reddeadredemption2/mods/2187) by Shtivi — weapon-specific adaptive trigger modes and RGB indicators for health, stamina, and Dead Eye. It requires the paid [DSX](https://store.steampowered.com/app/1812620/DSX/) program running in the background.
   - [DS4Windows](https://ds4-windows.com/) — virtual Xbox controller and basic rumble.
-  - [Steam Input](https://store.steampowered.com/controller/) — if you launch the game through Steam.
+  - [Steam Input]([https://store.steampowered.com/controller/](https://partner.steamgames.com/doc/features/steam_controller/getting_started_for_players)) — if you launch the game through Steam.
 - [Lenny's Mod Loader](https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/) and an ASI loader (`dinput8.dll`). The [ScriptHookRDR2 download](https://www.dev-c.com/rdr2/scripthookrdr2/) includes `dinput8.dll`; Native DualSense Support may already install it as part of its setup.
 - [Python 3.10 or newer](https://www.python.org/downloads/) and [OpenRAGE](https://github.com/Two-Play/openRAGE/releases). These are used to build the icon file from your own game; the installer handles OpenRAGE's one-time [RDR2 key setup](https://openrage.dev/rdr2/).
 
