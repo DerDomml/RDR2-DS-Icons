@@ -21,7 +21,9 @@ Do **not** bundle:
 - ScriptHookRDR2 (`ScriptHookRDR2.dll`, `dinput8.dll`)
 - Lenny's Mod Loader
 - ViGEmBus
+- DualSense 5 - Adaptive Triggers
 - Native DualSense Support
+- RDR2 - DSX or the DSX application
 - DS4Windows
 - Python or OpenRAGE
 - Rockstar `.rpf`, `.ytd`, or `.gfx` files extracted from the game
@@ -70,16 +72,21 @@ without GitHub.
 3. Create a GitHub Release from `main`.
 4. Attach the zip from `dist/`.
 5. In the release notes, repeat that players must own RDR2, install
-   Lenny's Mod Loader and an ASI loader themselves, use Native DualSense
-   Support or DS4Windows, connect the DualSense by USB or Bluetooth but
-   not both, and build icon files from their own game.
+   Lenny's Mod Loader and an ASI loader themselves, choose one controller
+   helper (preferably Native DualSense Support, or DualSense 5 - Adaptive
+   Triggers, RDR2 - DSX, DS4Windows, or Steam Input), connect the DualSense
+   by USB or Bluetooth but not both, and build icon files from their own game.
+   RDR2 - DSX requires the paid DSX program and should credit Shtivi.
 6. Do not mark the project as GPL or another open-source license.
 
 ## Nexus Mods
 
 1. Create a new Red Dead Redemption 2 mod page.
-2. Use the same description as the README summary: symbols only; companion
-   functionality comes from Native DualSense Support or DS4Windows.
+2. Use the same description as the README summary: symbols only; recommend
+   Native DualSense Support for DualSense features, with DualSense 5 -
+   Adaptive Triggers and RDR2 - DSX as alternatives. RDR2 - DSX requires the
+   paid DSX program and should credit Shtivi; DS4Windows and Steam Input are
+   also options for conventional controller support.
    Tell players to connect the DualSense by USB or Bluetooth, not both at
    once. USB is the more reliable path. If the virtual Xbox 360 controller
    appears and the game does not respond, disconnect one path and restart
@@ -87,7 +94,9 @@ without GitHub.
 3. Set requirements:
    - Lenny's Mod Loader (off-site)
    - An ASI loader / `dinput8.dll` (off-site; included with Script Hook RDR2)
-   - Native DualSense Support **or** DS4Windows
+   - One controller helper: Native DualSense Support (recommended),
+     DualSense 5 - Adaptive Triggers, RDR2 - DSX (requires the paid DSX program),
+     DS4Windows, or Steam Input
    - Python 3.10+ and OpenRAGE for the local build
 4. Upload the zip from `dist/` as the main file.
 5. Permissions should match [LICENSE](../LICENSE):
