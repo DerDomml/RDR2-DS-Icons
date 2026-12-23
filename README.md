@@ -6,8 +6,8 @@ Replace Red Dead Redemption 2's Xbox button prompts with DualSense symbols, or c
 
 - Windows 10 or 11 (64-bit) and a legally owned PC copy of Red Dead Redemption 2.
 - **Choose one controller helper; do not combine multiple input tools:**
-  - **Preferred for DualSense features:** [DualSense 5 - Adaptive Triggers](https://www.nexusmods.com/reddeadredemption2/mods/1204) — adaptive trigger effects respond to your equipped weapon and its condition. [GitHub source](https://github.com/Shtivi/RDR2-DualSense).
-  - **Alternative:** [Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482) — per-weapon trigger feedback, health and wanted-status light-bar/LED feedback, and configurable in-game settings.
+  - **Recommended for DualSense features:** [Native DualSense Support](https://www.nexusmods.com/reddeadredemption2/mods/11482) — per-weapon trigger feedback, health and wanted-status light-bar/LED feedback, and configurable in-game settings. I find it best to disable the cold shiver and footstep effects in the mod's **F8** menu.
+  - **Alternative:** [DualSense 5 - Adaptive Triggers](https://www.nexusmods.com/reddeadredemption2/mods/1204) — adaptive trigger effects respond to your equipped weapon and its condition. [GitHub source](https://github.com/Shtivi/RDR2-DualSense).
   - **Alternative (requires paid DSX):** [RDR2 - DSX](https://www.nexusmods.com/reddeadredemption2/mods/2187) by Shtivi — weapon-specific adaptive trigger modes and RGB indicators for health, stamina, and Dead Eye. It requires the paid [DSX](https://store.steampowered.com/app/1812620/DSX/) program running in the background.
   - [DS4Windows](https://ds4-windows.com/) — virtual Xbox controller and basic rumble.
   - [Steam Input](https://store.steampowered.com/controller/) — if you launch the game through Steam.

@@ -73,8 +73,8 @@ without GitHub.
 4. Attach the zip from `dist/`.
 5. In the release notes, repeat that players must own RDR2, install
    Lenny's Mod Loader and an ASI loader themselves, choose one controller
-   helper (preferably DualSense 5 - Adaptive Triggers, or Native DualSense
-   Support, RDR2 - DSX, DS4Windows, or Steam Input), connect the DualSense
+   helper (preferably Native DualSense Support, or DualSense 5 - Adaptive
+   Triggers, RDR2 - DSX, DS4Windows, or Steam Input), connect the DualSense
    by USB or Bluetooth but not both, and build icon files from their own game.
    RDR2 - DSX requires the paid DSX program and should credit Shtivi.
 6. Do not mark the project as GPL or another open-source license.
@@ -82,9 +82,9 @@ without GitHub.
 ## Nexus Mods
 
 1. Create a new Red Dead Redemption 2 mod page.
-2. Use the same description as the README summary: symbols only; preferred
-   DualSense features come from DualSense 5 - Adaptive Triggers, with Native
-   DualSense Support and RDR2 - DSX as alternatives. RDR2 - DSX requires the
+2. Use the same description as the README summary: symbols only; recommend
+   Native DualSense Support for DualSense features, with DualSense 5 -
+   Adaptive Triggers and RDR2 - DSX as alternatives. RDR2 - DSX requires the
    paid DSX program and should credit Shtivi; DS4Windows and Steam Input are
    also options for conventional controller support.
    Tell players to connect the DualSense by USB or Bluetooth, not both at
@@ -94,8 +94,8 @@ without GitHub.
 3. Set requirements:
    - Lenny's Mod Loader (off-site)
    - An ASI loader / `dinput8.dll` (off-site; included with Script Hook RDR2)
-   - One controller helper: DualSense 5 - Adaptive Triggers (preferred),
-     Native DualSense Support, RDR2 - DSX (requires the paid DSX program),
+   - One controller helper: Native DualSense Support (recommended),
+     DualSense 5 - Adaptive Triggers, RDR2 - DSX (requires the paid DSX program),
      DS4Windows, or Steam Input
    - Python 3.10+ and OpenRAGE for the local build
 4. Upload the zip from `dist/` as the main file.
