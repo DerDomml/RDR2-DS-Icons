@@ -30,6 +30,33 @@ def write_icon_ytd(path: Path, fill: int) -> None:
     )
 
 
+def test_find_openrage_in_mod_folder() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "openrage-empty").mkdir()
+        unrelated = root / "other" / "openrage.exe"
+        unrelated.parent.mkdir()
+        unrelated.touch()
+        executable = root / "OpenRAGE-v0.9.0-windows-x86_64" / "nested" / "openrage.exe"
+        executable.parent.mkdir(parents=True)
+        executable.touch()
+        with patch.object(build_symbols, "ROOT", root), \
+                patch.object(build_symbols.shutil, "which", return_value=None):
+            assert build_symbols.find_openrage(None) == executable
+
+
+def test_find_openrage_existing_locations() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        executable = root / "work" / "openrage" / "openrage.exe"
+        executable.parent.mkdir(parents=True)
+        executable.touch()
+        with patch.object(build_symbols, "ROOT", root), \
+                patch.object(build_symbols.shutil, "which", return_value=None):
+            assert build_symbols.find_openrage(None) == executable
+            assert build_symbols.find_openrage(str(executable)) == executable
+
+
 def test_openrage_keys_skip_when_cached() -> None:
     with patch.object(build_symbols, "keys_ready", return_value=True), \
             patch.object(build_symbols.subprocess, "run") as run:
@@ -64,6 +91,8 @@ def test_openrage_keys_setup_is_explicit_and_verified() -> None:
 
 
 def main() -> int:
+    test_find_openrage_in_mod_folder()
+    test_find_openrage_existing_locations()
     test_openrage_keys_skip_when_cached()
     test_openrage_keys_setup_is_explicit_and_verified()
     with tempfile.TemporaryDirectory() as tmp:
