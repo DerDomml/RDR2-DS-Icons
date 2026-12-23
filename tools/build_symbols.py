@@ -91,7 +91,12 @@ def find_openrage(explicit: str | None) -> Path | None:
         found = shutil.which(name)
         if found:
             return Path(found)
-    search_roots = [
+    search_roots = sorted(
+        (path for path in ROOT.iterdir()
+         if path.is_dir() and path.name.lower().startswith("openrage")),
+        key=lambda path: path.name.lower(),
+    )
+    search_roots += [
         ROOT / "tools" / "openrage",
         ROOT / "work" / "openrage",
         Path.home() / "Downloads",
@@ -295,9 +300,10 @@ def ensure_source_ytd(args: argparse.Namespace) -> Path:
             return cached
         raise SystemExit(
             "OpenRAGE was not found. Install it from "
-            "https://github.com/Two-Play/openRAGE/releases, set up RDR2 keys, "
-            "then re-run with --openrage, or pass --from-export with a folder "
-            "that already contains gamepad_icons_pc.ytd."
+            "https://github.com/Two-Play/openRAGE/releases, extract its openrage folder "
+            "beside Install-DS5.bat, then run the installer again. "
+            "Alternatively, pass --openrage with the executable path or --from-export "
+            "with a folder that already contains gamepad_icons_pc.ytd."
         )
     print(f"openrage: {openrage}")
     if not keys_ready():
